@@ -108,24 +108,37 @@ export function meadows(scene,mask,shade){
   strips.push({step,radius,geo,mesh,points,fade,tall})
  }
  patch(.116,4.5,9,true);patch(.175,11.8,6,false)
- let lastX=1e6,lastZ=1e6,lastQ=-1
+ // The grass lives only on the main layer. Reject patches wholly outside
+ // that frustum. Include blade spread, wind, and motion between cache updates.
+ const frustum=new T.Frustum(),clip=new T.Matrix4(),rotation=new T.Quaternion()
+ let lastX=1e6,lastZ=1e6,lastY=0,lastQ=-1,lastLens=0,lastAspect=0
  return (camera,q,inside)=>{
   time.value=camera.userData.gardenTime??performance.now()*.001
   const x=camera.position.x,z=camera.position.z
   const lod=inside&&inside[1]>=16&&inside[1]<=29?-1:q
-  if((x-lastX)**2+(z-lastZ)**2<.36&&lastQ===lod)return
-  lastX=x;lastZ=z;lastQ=lod
+  if((x-lastX)**2+(z-lastZ)**2+(camera.position.y-lastY)**2<.36&&lastQ===lod&&
+     lastLens===camera.fov&&lastAspect===camera.aspect&&Math.abs(rotation.dot(camera.quaternion))>.9997)return
+  lastX=x;lastZ=z;lastY=camera.position.y;lastQ=lod
+  lastLens=camera.fov;lastAspect=camera.aspect;rotation.copy(camera.quaternion)
+  camera.updateMatrixWorld()
+  frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  const planes=frustum.planes
   for(let {step,radius,geo,mesh,points,fade,tall} of strips){
    const r=radius*[.63,.862,1][q]
    fade.value=r
    if(lod<0||(q===0&&tall)){mesh.visible=false;continue}
    const R=Math.ceil((r+.68)/step),ox=Math.floor(x/step),oz=Math.floor(z/step)
    let count=0
-   for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
+   const margin=1.08+.052*(r+1)
+   for(let j=-R;j<=R;j++)patches:for(let i=-R;i<=R;i++){
     if(i*i+j*j>R*R)continue
     let X=(ox+i)*step,Z=(oz+j)*step
     const a=Math.round((X+184)*10),b=Math.round((Z+184)*10)
     if(a<1||a>3998||b<1||b>3198||mask[b*4000+a]<(tall?144:150))continue
+    for(let k=0;k<6;k++){
+     const plane=planes[k],n=plane.normal
+     if(n.x*X+n.z*Z+plane.constant< -margin)continue patches
+    }
     let seed=Math.imul(ox+i,73856093)^Math.imul(oz+j,19349663)
     points.setXYZ(count++,X,Z,(seed&65535)*.0471)
    }

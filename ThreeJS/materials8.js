@@ -52,7 +52,7 @@ const registry={
  woodpanel:['w',.334,.429],woodfloor:['w',.223,.376],tiles:['c',.16,.686],granito:['s',.21,.315],
  plaza6:['s',.27,.658],ceramic:['c',.134,.338],gallery:['c',.063,.49],datnung:['t',.54,.581]
 }
-export async function finishes8(renderer,shade,unpack,tx10){
+export async function finishes8(renderer,shade,unpack,lighting){
  const loader=new T.TextureLoader,tx={}
  const data=SITE8.tex
  const map=new T.DataTexture(new Uint8Array(await unpack(SITE8.canopy)),4000,3200,T.RedFormat)
@@ -65,6 +65,7 @@ export async function finishes8(renderer,shade,unpack,tx10){
   if(!key.endsWith('N'))t.colorSpace=T.SRGBColorSpace
   tx[key]=t
  }))
+ const tx10=await lighting
  tx.t=tx10.t;tx.tN=tx10.tP
  SITE8.tex=null
  const cache=new Map

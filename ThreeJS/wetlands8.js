@@ -1,3 +1,4 @@
+import {appendInstance,uploadInstances} from './instances.js'
 import * as T from 'three'
 
 // Survey points in Blender XY arrive as quantised signed pairs at 1/256 m.
@@ -62,18 +63,11 @@ export function wetlands8(world,pts,models,make){
      let m=pair[d<(reach*[.55,1,1.51][q])**2?0:1]
      if(m.count>=m.instanceMatrix.count)m=pair[1]
      if(m.count>=m.instanceMatrix.count)continue
-     m.setMatrixAt(m.count,t);m.setColorAt(m.count++,color)
+     appendInstance(m,t,color)
     }
    }
   }
-  for(const m of sets){
-   m.visible=!!m.count
-   if(m.count){
-    m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,m.count*16)
-    m.instanceColor.clearUpdateRanges();m.instanceColor.addUpdateRange(0,m.count*3)
-    m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true
-   }
-  }
+  for(const m of sets)uploadInstances(m)
  }
 }
 export function waterways8(renderer,scene,camera,sky,sun,hemi,shade,normals){

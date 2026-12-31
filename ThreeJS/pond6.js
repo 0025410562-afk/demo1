@@ -1,3 +1,4 @@
+import {appendInstance,uploadInstances} from './instances.js'
 import * as T from 'three'
 import {wetlands8} from './wetlands8.js'
 const cx=-30.4775,cy=80.1175
@@ -167,24 +168,35 @@ export function pond6(terrain,models,grain,lawn,shadeMap,survey){
   mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
   mesh.layers.enable(6);terrain.add(mesh);return mesh
  }
+ // A single instanced batch can contain thousands of pads. Compute its
+ // conservative world bounds once, including the mirrored view across the
+ // water. The reflection target has its own aspect ratio, so retain the
+ // whole batch whenever the mirror can run and the water is in the frustum.
+ const area=new T.Box3(),part=new T.Box3(),frustum=new T.Frustum(),vp=new T.Matrix4()
+ const waterBounds=new T.Box3(new T.Vector3(-44.3,.245,-91.7),new T.Vector3(-16.7,.28,-66.5))
  for(let [key,[hi,lo,poses]] of Object.entries(models)){
   const layers=[make(hi,poses.length),make(lo,poses.length)]
+  for(const m of layers)m.geometry.computeBoundingBox()
   const isPad=key.startsWith('pad'),isBud=key.startsWith('bloom')
   const records=poses.map(([x,y,z,a,b,g,w,h,d,r,l,f])=>{
    if(isPad)shadow(x,y,w,z)
    let m=new T.Matrix4().makeRotationFromEuler(new T.Euler(g,b,a,'ZYX'))
    m.scale(new T.Vector3(w,h,d)).setPosition(x+cx,y+cy,z)
+   for(const layer of layers)area.union(part.copy(layer.geometry.boundingBox).applyMatrix4(m))
    return [x,y,m,new T.Color(r,l,f)]
   })
   batches.push([layers,records,isBud?1:key==='stalk'?2:0])
  }
+ area.applyMatrix4(new T.Matrix4().makeRotationX(-Math.PI/2)).expandByScalar(.02)
  const lake8=wetlands8(terrain,survey,models,make)
  function update(camera,quality){
   lake8(camera,quality)
   phase.value=performance.now()*.000157
   let x=camera.position.x-cx,y=-camera.position.z-cy,z=camera.position.y
   const photograph=z>13&&x*x+y*y<480
-  const far=x*x+y*y>58**2
+  camera.updateMatrixWorld()
+  frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  const far=x*x+y*y>58**2||(!frustum.intersectsBox(area)&&!frustum.intersectsBox(waterBounds))
   for(let [layers,items,type] of batches){
    for(let m of layers)m.count=0
    const max=[3.17,5.82,9.4][quality]*(type===1?1.28:type===2?.55:1)
@@ -192,12 +204,9 @@ export function pond6(terrain,models,grain,lawn,shadeMap,survey){
     let d=(u-x)**2+(v-y)**2
     if(d>(type===2?34:46)**2&&!photograph)continue
     const m=layers[Number(photograph||d>max*max)]
-    m.setMatrixAt(m.count,mat);m.setColorAt(m.count++,color)
+    appendInstance(m,mat,color)
    }
-   for(let m of layers){
-    m.visible=m.count>0
-    if(m.visible){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
-   }
+   for(const m of layers)uploadInstances(m)
   }
  }
  return {surface,update,mirror,make,models}

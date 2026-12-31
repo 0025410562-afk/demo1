@@ -2,6 +2,10 @@
 
 Khám phá khu mộ, đền thờ, hồ sen và các gian trưng bày ở Cao Lãnh, Đồng Tháp trong mô hình 3D tương tác.
 
+## [Chơi trên web](https://0025410562-afk.github.io/demo1/)
+
+Chọn **Bản đồ** để đến một địa điểm hoặc **Khám phá** để xem từng góc, đổi độ chi tiết và vào các gian trưng bày. Trên điện thoại, dùng cần bên trái để di chuyển, vuốt phần còn lại của cảnh để nhìn quanh.
+
 ## Chơi trên máy
 
 1. Chọn **Code → Download ZIP** và giải nén toàn bộ.
@@ -15,7 +19,8 @@ Khám phá khu mộ, đền thờ, hồ sen và các gian trưng bày ở Cao L�
 | P / J | Xem hồ sao / đền thờ |
 | K / U | Đổi góc quanh sân và hiên / xem tượng và hiện vật |
 | E | Mở ảnh 360° khi có ảnh tại vị trí hiện tại |
-| Esc | Rời góc cận hoặc đóng bản đồ |
+| H | Ẩn hoặc hiện giao diện |
+| Esc | Rời góc cận, thu gọn menu hoặc đóng bản đồ |
 
 Khu vực có sương và thông báo “Đang chỉnh model” tạm khóa. Một số chi tiết được ước dựng theo ảnh tư liệu.
 
@@ -26,4 +31,4 @@ Khu vực có sương và thông báo “Đang chỉnh model” tạm khóa. M�
 - [ToanKhu](ToanKhu) chứa các góc xem và ảnh đối chiếu với thực địa.
 - [ThreeJS](ThreeJS) chứa mã nguồn và hướng dẫn đóng gói. Chơi bản có sẵn không cần cài Node.js.
 
-Máy chủ tĩnh chỉ cần phục vụ thư mục gốc. Trình duyệt tải khoảng 167 MB dữ liệu trò chơi chưa nén trong lần mở đầu tiên, tùy cách máy chủ nén tệp.
+Máy chủ tĩnh chỉ cần phục vụ thư mục gốc. Từ sân khu mộ, lần đầu mở game cần khoảng 100 MB trước khi máy chủ nén. Vật liệu đền thờ và hiện vật trong nhà lưu niệm tải riêng khi đến gần. Lần đầu đi thẳng đến các điểm này có thể cần chờ thêm.

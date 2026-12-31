@@ -1,6 +1,13 @@
 import * as T from 'three'
 import {build,step,$,unpack} from './scene.js'
+import {mapPins} from './pins.js'
 import {avatar} from './avatar.js'
+function loadError(error){
+ console.error(error)
+ $('loading').hidden=false
+ $('loadingMsg').textContent=error.message||'Không thể mở cảnh 3D'
+ $('retry').hidden=false
+}
 async function main(){
  const {scene,camera,grid,renderer,draw,qualityMode,limits,hdr}=await build()
  await step(82,'Đang đặt nhân vật và máy quay…')
@@ -12,8 +19,18 @@ async function main(){
  pen.fillStyle=grad;pen.fillRect(0,0,128,128)
  const blob=new T.Mesh(new T.PlaneGeometry(1.073,1.021),new T.MeshBasicMaterial({map:new T.CanvasTexture(mask),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))
  blob.rotation.x=-pi/2;scene.add(blob)
+ const touchMode=matchMedia('(pointer:coarse)')
  const btn=$('world'),radar=$('radar'),ctx=radar.getContext('2d'),map=$('map'),spots=$('spots'),poster=$('poster')
- const base=new Image;base.src=VL.ground;$('topView').src=base.src
+ const base=$('topView'),tile=document.createElement('canvas')
+ base.src=VL.ground
+ let radarReady=false,radarKey=''
+ base.decode().then(()=>{
+  // Cache the underlay at the exact resolution used by the radar. Keep the
+  // original aerial for the full map and avoid scaling it on every step.
+  tile.width=2024;tile.height=1656
+  const g=tile.getContext('2d');g.imageSmoothingQuality='high'
+  g.drawImage(base,0,0,tile.width,tile.height);radarReady=true
+ }).catch(()=>{base.alt='Không nạp được ảnh bản đồ'})
  const places=[
  ['Khu mộ',396.5,164,391.1,199,5.28,12,8],
  ['Hồ sao',396.5,296,396.5,305,0,8,7],
@@ -146,9 +163,27 @@ async function main(){
   feet=height(x,z);pos.x=x;pos.z=z;return true
  }
  function clearKeys(){keys={};sticks.set(0,0);look=null;touch=null;vel.set(0,0);$('knob').style.transform='none'}
+ let waiting=false,returnFocus
+ const menu=$('explore'),more=$('more')
+ $('hud').inert=true
+ function toggleMenu(open){
+  menu.hidden=!open;more.setAttribute('aria-expanded',String(open))
+  if(open){clearKeys();menu.scrollTop=0;$('angles15').focus({preventScroll:true})}
+  else if(menu.contains(document.activeElement))more.focus({preventScroll:true})
+ }
+ more.onclick=()=>toggleMenu(menu.hidden)
+ menu.onclick=e=>{if(e.target.closest('button'))toggleMenu(false)}
+ document.addEventListener('pointerdown',e=>{
+  if(!menu.hidden&&!menu.contains(e.target)&&!more.contains(e.target))toggleMenu(false)
+ })
  function toggleMap(v){
+  toggleMenu(false)
+  if(v&&!paused)returnFocus=document.activeElement
   paused=v;map.hidden=!v;clearKeys();if(v)$('limit29').hidden=true
-  if(v){$('userDot').style.left=(pos.x/.365+480)/11+'%';$('userDot').style.top=(pos.z/.365+515)/9+'%'}
+  $('hud').inert=v||!$('loading').hidden
+  if(v)$(interiorMenu?'inside':'outside').focus({preventScroll:true})
+  else if(returnFocus){returnFocus.focus({preventScroll:true});returnFocus=null}
+  if(v){$('userDot').style.left=(pos.x/.365+480)/11+'%';$('userDot').style.top=(pos.z/.365+515)/9+'%';positionPins()}
   flag=true
  }
  function teleportRoom(i){
@@ -182,7 +217,8 @@ async function main(){
  function markTab(toRooms){
   interiorMenu=toRooms;$('spots').hidden=toRooms;$('rooms').hidden=!toRooms
   $('outside').classList.toggle('on',!toRooms);$('inside').classList.toggle('on',toRooms)
-  $('desc').textContent=toRooms?'19 gian đang mở. Các gian ghi “Đang chỉnh model” tạm khóa. Chọn 360° để xem ảnh gốc.':'9 điểm đang mở. Khu có sương đang chỉnh model. Chọn 360° để xem ảnh gốc.'
+  $('inside').setAttribute('aria-pressed',String(toRooms));$('outside').setAttribute('aria-pressed',String(!toRooms))
+  $('desc').textContent=toRooms?'Chọn gian để vào hoặc mở ảnh 360° trong thẻ mới.':'Chọn điểm trên bản đồ hoặc trong danh sách.'
  }
  $('outside').onclick=()=>markTab(false);$('inside').onclick=()=>markTab(true)
  rooms.forEach((r,i)=>{
@@ -237,7 +273,7 @@ async function main(){
   const [n,a,b]=places[active],[x,z]=W(a,b)
   $('area').textContent=places[nearest][0]
   $('next').textContent=visited.size===goalCount?'Đã hoàn tất hành trình':('Điểm đến  ·  '+n+'   '+Math.round(Math.hypot(pos.x-x,pos.z-z))+' m')
-  $('count').textContent=visited.size+' / '+goalCount+'   •   M'
+  $('count').textContent=visited.size+' / '+goalCount+' điểm'
   indoor=roomAt(pos.x,pos.z);boundaryInfo()
   let photo=places[nearest][6]
   if(indoor){
@@ -267,13 +303,22 @@ async function main(){
    $('area').textContent=angles13[angle13][7];$('next').textContent='T đổi góc · WASD đi bộ'
    photo=[19,18,18,18,19,19,18,19][angle13]
   }
+  if(touchMode.matches){
+   if(view6)$('next').textContent=pondViews[view6-1][5]
+   else if(field10)$('next').textContent='Kéo để nhìn quanh · Dùng cần để đi'
+   else if(indoor&&indoor[11])$('next').textContent='Trong nhà'
+   $('pondView').textContent=$('pondView').textContent.replace(/^P\s*·\s*/,'')
+  }
   $('tour').hidden=!photo
   if(photo)$('tour').href='../ThamQuan.html#p'+photo
  }
  function mini(){
+  const key=[pos.x,pos.z,yaw,active,visited.size,radarReady].join('|')
+  if(radarKey===key)return
+  radarKey=key
   ctx.clearRect(0,0,300,300);ctx.fillStyle='#193a2c';ctx.fillRect(0,0,300,300)
   const X=pos.x/.365+480,Y=pos.z/.365+515
-  if(base.naturalWidth)ctx.drawImage(base,150-X*1.84,150-Y*1.84,2024,1656)
+  if(radarReady)ctx.drawImage(tile,150-X*1.84,150-Y*1.84)
   ctx.fillStyle='#081b1890';ctx.fillRect(0,0,300,300)
   places.forEach((pl,i)=>{
    if(lockedPlaces.has(i))return
@@ -296,7 +341,8 @@ async function main(){
   row.append(button,link);spots.append(row)
   let pin=document.createElement('button');pin.textContent=i+1;pin.title=pl[0];pin.style.left=pl[1]/11+'%';pin.style.top=(pl[2]+50)/9+'%';if(lockedPlaces.has(i)){pin.disabled=true;pin.title=pl[0]+' · '+workLabel;pin.setAttribute('aria-label',pin.title)}else pin.onclick=()=>jump(i);poster.append(pin)
  })
-  let closeup10=-1,field10=0,active13=false
+  const positionPins=mapPins(poster,$('userDot'))
+ let closeup10=-1,field10=0,active13=false
  // Positions are walkable, with the lens axis anchored to a point on the object.
  const focus10=[
   [4,0,1.273,.035,2.261,1.011,32,'Bình trà và tách sứ'],
@@ -591,12 +637,14 @@ async function main(){
   msg(view?title:title+' · '+(index+1)+'/'+angles15.length+' · J đổi góc',2.4)
  }
  $('angles15').onclick=()=>inspect15()
+ $('court').onclick=()=>inspect15(0,yardViews[(yardViews.indexOf(gardenView)+1)%yardViews.length])
+ $('statues').onclick=()=>inspect15(0,sculptureViews[active15?(sculptureViews.indexOf(gardenView)+1)%sculptureViews.length:0])
  function mode(){close6();zoom5=false;first=!first;$('aim').hidden=!first;flag=true;msg(first?'Góc nhìn thứ nhất':'Góc nhìn thứ ba',1.37)}
  function graphics(q,notice=true){
   if(notice)try{localStorage.setItem('langcu.detail.v8',String(q))}catch{}
   quality=q;qualityMode(q)
   const name=['Nhẹ','Cân bằng','Cao'][quality]
-  $('light').innerHTML='<kbd>Q</kbd>'+name
+  $('level').textContent=name
   $('light').title='Three.js r'+T.REVISION+' · Đổi chế độ đồ họa'
   if(notice)msg('Three.js  ·  '+name+(hdr&&quality===2?'  ·  HDR và bóng tiếp xúc':''),2)
   flag=true
@@ -606,7 +654,24 @@ async function main(){
  $('goMap').onclick=$('mini').onclick=()=>{markTab(false);toggleMap(true)};$('back').onclick=()=>toggleMap(false)
  map.onclick=e=>{if(e.target===map)toggleMap(false)}
  addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+  if(!$('loading').hidden||e.altKey||e.ctrlKey||e.metaKey)return
+  if(waiting){
+   if(/^(?:Key[WASD]|Shift(?:Left|Right)|Arrow(?:Up|Down|Left|Right))$/.test(e.code))keys[e.code]=1
+   return
+  }
+  if(e.code==='Tab'&&(paused||!menu.hidden)){
+   const panel=paused?map:menu
+   const items=Array.from(panel.querySelectorAll('button:enabled,a[href]')).filter(el=>el.getClientRects().length)
+   if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}
+   else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}
+   return
+  }
+  if(e.repeat)return
+  if(!menu.hidden){
+   if(e.code==='Escape'){toggleMenu(false);return}
+   if(e.code==='Enter'||e.code==='Space'||e.code.startsWith('Arrow'))return
+   toggleMenu(false)
+  }
   if(!paused&&e.code==='KeyP'){next6();return}
   if((field10||view6)&&!paused&&['Escape','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))close6()
   if(e.code==='KeyN'){if(paused&&interiorMenu)toggleMap(false);else openRooms();return}
@@ -615,8 +680,8 @@ async function main(){
   if(paused)return
   if(e.code==='KeyV'){zoom5=false;mode()}
   if(e.code==='KeyC'){detail10();return}
-  if(e.code==='KeyK'){if(e.repeat)return;inspect15(0,yardViews[(yardViews.indexOf(gardenView)+1)%yardViews.length]);return}
-  if(e.code==='KeyU'){inspect15(0,sculptureViews[active15?(sculptureViews.indexOf(gardenView)+1)%sculptureViews.length:0]);return}
+  if(e.code==='KeyK'){$('court').click();return}
+  if(e.code==='KeyU'){$('statues').click();return}
   if(e.code==='KeyY'){inspect15(10,gardenViews[active15?(gardenViews.indexOf(gardenView)+1)%gardenViews.length:0]);return}
   if(e.code==='KeyJ'){inspect15();return}
   if(e.code==='KeyF'){inspect14();return}
@@ -638,7 +703,7 @@ async function main(){
   keys[e.code]=1;keyStart=performance.now();flag=true
   if(e.code.startsWith('Arrow'))e.preventDefault()
  })
- addEventListener('keyup',e=>{if(keys[e.code]&&keyStart>last)update(Math.min(.178,(performance.now()-keyStart)/1000));delete keys[e.code]})
+ addEventListener('keyup',e=>{if(!waiting&&keys[e.code]&&keyStart>last)update(Math.min(.178,(performance.now()-keyStart)/1000));delete keys[e.code]})
  addEventListener('blur',clearKeys)
  // Suppress stale movement and a large first delta on return from the VR reference.
  document.addEventListener('visibilitychange',()=>{
@@ -708,14 +773,33 @@ async function main(){
   camera.rotation.order='YXZ';camera.rotation.set(-pitch+(first?0:.077),-yaw,0,'YXZ')
   if(physical>.012||Math.abs(pos.y-floor)>.007||Math.abs(arm-ok)>.019||keys.ArrowLeft||keys.ArrowRight)flag=true
  }
- let lastDraw=0
+ let lastDraw=0,lastHud=''
+ async function enterZone(task){
+  waiting=true
+  $('hud').inert=true
+  const timer=setTimeout(()=>{$('stream').hidden=false},120)
+  try{
+   await task
+   flag=true;waiting=false;last=performance.now();$('hud').inert=false
+  }catch(error){loadError(error)}
+  finally{clearTimeout(timer);$('stream').hidden=true}
+ }
  function frame(t){
   let dt=clamp((t-last)/1000,0,.19);last=t;time+=dt
-  if(!paused&&!document.hidden){
+  if(!paused&&!waiting&&!document.hidden){
    camera.userData.gardenTime=(camera.userData.gardenTime||0)+Math.min(dt,.08)
    update(dt)
-   if(flag||t-lastDraw>(indoor?520:quality===2?64:quality===1?115:200)){draw(view6?gaze6:pos,indoor,dt*1000);flag=false;lastDraw=t}
-   if(t>radTimer){mini();updateArea();radTimer=t+90}
+   if(flag||t-lastDraw>(indoor?520:quality===2?64:quality===1?115:200)){
+    const task=draw(view6?gaze6:pos,indoor,dt*1000)
+    flag=false;lastDraw=t
+    if(task)enterZone(task)
+   }
+   if(t>radTimer){
+    const key=[pos.x,pos.z,view6,field10,active].join('|')
+    if(lastHud!==key){updateArea();lastHud=key}
+    else boundaryInfo()
+    mini();radTimer=t+90
+   }
   }
   if(t>toastUntil&&$('status').textContent)$('status').textContent=''
   requestAnimationFrame(frame)
@@ -735,9 +819,14 @@ async function main(){
  const art17=/^#tuong-([1-9]|1[0-9]|2[0-6])$/.exec(location.hash)
  graphics(yard21||art17||border16||shrine15||exhibit14||school13||entry12!==null||detailBookmark||houseBookmark||['#ho-sao','#cao','#cay'].includes(location.hash)?2:initial,false)
  if(yard21)inspect15(0,yardViews[+yard21[1]-1]);else if(art17)inspect15(0,sculptureViews[+art17[1]-1]);else if(border16)inspect15(10,gardenViews[+border16[1]-1]);else if(shrine15)inspect15(+shrine15[1]-1);else if(exhibit14)inspect14(+exhibit14[1]-1);else if(school13)inspect13(+school13[1]-1);else if(entry12!==null)exhibit12(entry12);else if(detailBookmark){closeup10=Number(detailBookmark[1]||1)-2;detail10()}else if(location.hash==='#ho-sao'){jump(1);next6()}else if(location.hash==='#cay'){jump(4);first=true;$('aim').hidden=false;pitch=-.258}else if((houseBookmark&&Number(houseBookmark[1])>8)||(requested12&&entry12===null)){jump(4);warn()}else if(houseBookmark){houseIndex=Number(houseBookmark[1]||1)-2;nextHouse()}else jump(0)
- update(.016);mini();draw(view6?gaze6:pos,indoor)
+ update(.016);mini()
+ const initialZone=draw(view6?gaze6:pos,indoor)
+ if(initialZone){
+  await step(94,'Đang chuẩn bị khung hình đầu tiên…')
+  await initialZone
+ }
  await step(100,'Đã sẵn sàng')
- $('loading').hidden=true;msg(view6?'P đổi góc · Lăn chuột thu phóng · Esc đi bộ':'Giữ chuột trái và kéo để xoay góc nhìn',2.1)
+ $('hud').inert=false;$('loading').hidden=true;msg(view6?'P đổi góc · Lăn chuột thu phóng · Esc đi bộ':touchMode.matches?'Dùng cần để đi, vuốt để nhìn quanh':'WASD để đi · Shift để chạy · Kéo chuột để xoay',3.6)
  requestAnimationFrame(frame)
 }
-main().catch(e=>{console.error(e);$('loadingMsg').textContent='Không mở được bản đồ. Hãy dùng Chrome hoặc Edge có WebGL 2. '+e.message})
+main().catch(loadError)

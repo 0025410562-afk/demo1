@@ -1,3 +1,4 @@
+import {appendInstance,uploadInstances} from './instances.js'
 import * as T from 'three'
 
 // Three rooted specimens in tree-animate.zip. The branch and leaf meshes
@@ -79,9 +80,10 @@ export async function treeKit8(unpack){
  }))
  return {forms,wind}
 }
-export async function groves8(scene,terrain,unpack){
- const {forms,wind}=await treeKit8(unpack)
- const atlas=await new T.TextureLoader().loadAsync(ARBOR8.atlas)
+export function prepareGroves(unpack){
+ return Promise.all([treeKit8(unpack),new T.TextureLoader().loadAsync(ARBOR8.atlas)])
+}
+export function groves8(scene,terrain,[{forms,wind},atlas]){
  atlas.colorSpace=T.SRGBColorSpace
  atlas.anisotropy=4
  ARBOR8.atlas=null
@@ -136,7 +138,7 @@ export async function groves8(scene,terrain,unpack){
    const gate=radius+.28*w+(plant.near?1.2:-.42)
    plant.near=dist<gate*gate
    if(plant.near){
-    for(const b of near[id])b.setMatrixAt(b.count++,m)
+    for(const b of near[id])appendInstance(b,m)
    }else{
     let angle=Math.atan2(-dx,-dz)
     let slot=(4+Math.round((angle-rot)*2/Math.PI)%4)%4
@@ -151,13 +153,6 @@ export async function groves8(scene,terrain,unpack){
     }
    }
   }
-  for(const o of all){
-   o.visible=!!o.count
-   if(!o.visible)continue
-   o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,16*o.count);o.instanceMatrix.needsUpdate=true
-   if(o.instanceColor){
-    o.instanceColor.clearUpdateRanges();o.instanceColor.addUpdateRange(0,3*o.count);o.instanceColor.needsUpdate=true
-   }
-  }
+  for(const o of all)uploadInstances(o)
  }
 }

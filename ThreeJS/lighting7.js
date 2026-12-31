@@ -102,12 +102,45 @@ export function contactPass(renderer,scene,camera,rooms){
    }`})
  const screen=new T.Mesh(new T.PlaneGeometry(2,2),shader)
  screen.frustumCulled=false;passScene.add(screen)
+ // Queue the visible shader variants together. A detached group is used
+ // solely for compileAsync; no reparenting or edits to the scene tree.
+ const warm=new T.Group(),frustum=new T.Frustum(),matrix=new T.Matrix4()
+ const lastEye=new T.Vector3(1e5,1e5,1e5),lastRotation=new T.Quaternion()
+ let lastMode=-1,seen=new WeakSet()
+ function prepare(offscreen,active){
+  const mode=Number(offscreen)+2*Number(active)
+  const travel=lastEye.distanceToSquared(camera.position)
+  const heading=Math.abs(lastRotation.dot(camera.quaternion))
+  if(mode===lastMode&&travel<1.44&&heading>.991)return
+  const initial=lastMode===-1
+  const cut=mode!==lastMode||travel>36||heading<.72
+  if(mode!==lastMode){seen=new WeakSet();lastMode=mode}
+  lastEye.copy(camera.position);lastRotation.copy(camera.quaternion)
+  scene.updateMatrixWorld()
+  frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  for(const plane of frustum.planes)plane.constant+=initial?.4:cut?7.5:5.5
+  scene.traverseVisible(o=>{
+   if(!o.isMesh||seen.has(o)||!o.layers.test(camera.layers))return
+   if(o.frustumCulled&&!frustum.intersectsObject(o))return
+   seen.add(o);warm.children.push(o)
+  })
+  if(!warm.children.length)return
+  let task
+  if(cut)task=renderer.compileAsync(warm,camera,scene)
+  else renderer.compile(warm,camera,scene)
+  warm.children.length=0
+  return task
+ }
  let disabled=false
  function render(active,enclosed=false){
   camera.updateMatrixWorld()
   const visible=!enclosed
   const ao=active&&supported
-  if(disabled||(!ao&&!visible)){renderer.render(scene,camera);return}
+  if(disabled||(!ao&&!visible)){
+   const task=prepare(false,active)
+   if(task)return task.then(()=>renderer.render(scene,camera))
+   renderer.render(scene,camera);return
+  }
   const {x,z}=camera.position
   uniforms.nearbyDraft.value=visible&&drafts.some(([a,b,r])=>(x-a)**2+(z-b)**2<r)?1:0
   uniforms.showMist.value=visible?1:0
@@ -127,6 +160,14 @@ export function contactPass(renderer,scene,camera,rooms){
    renderer.setRenderTarget(null);disabled=true;target.dispose();renderer.render(scene,camera);return
   }
   target.texture.userData.ok8=true
+  const task=prepare(true,active)
+  if(task){
+   renderer.setRenderTarget(null)
+   return task.then(()=>{renderer.setRenderTarget(target);composite()})
+  }
+  composite()
+ }
+ function composite(){
   renderer.render(scene,camera)
   renderer.setRenderTarget(null)
   renderer.render(passScene,ortho)

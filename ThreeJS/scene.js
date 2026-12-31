@@ -1,3 +1,5 @@
+import {appendInstance,uploadInstances} from './instances.js'
+import {streamInteriors} from './stream.js'
 import {crossing31} from './crossing31.js'
 import {alignGarden28} from './bank28.js'
 import {graveStone18} from './polish18.js'
@@ -7,7 +9,7 @@ import * as T from 'three'
 import {createSanctuaryModel,templeFloor15} from './shrine15.js'
 import {classroom13} from './classroom13.js'
 import {architecture9} from './architecture9.js'
-import {groves8} from './arbor8.js'
+import {groves8,prepareGroves} from './arbor8.js'
 import {precinct8} from './precinct8.js'
 import {finish10} from './details10.js'
 import {finishes8} from './materials8.js'
@@ -17,7 +19,7 @@ import {pond6} from './pond6.js'
 import {atmosphere,meadows} from './weather5.js'
 import {courtyard21} from './courtyard21.js'
 export const $=s=>document.getElementById(s)
-export function step(n,text){$('bar').value=n;$('loadingMsg').textContent=text;return new Promise(r=>setTimeout(r,23))}
+export function step(n,text){window.progress36(24+Math.round(n*.76),text);return new Promise(r=>setTimeout(r,12))}
 export async function unpack(str){
  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(str):Uint8Array.from(atob(str),a=>a.charCodeAt(0))
  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))
@@ -53,10 +55,19 @@ export async function build(){
  scene.add(hemi,sun,sun.target)
  const sky=atmosphere(scene)
  await step(8,'Đang nạp ánh sáng và bề mặt…')
- const tx10=await finish10(renderer,scene,unpack)
+ // Start independent image decoders and inflate streams together. Defer
+ // dependent work until the required buffer is ready; release each base64 string.
+ const lighting=finish10(renderer,scene,unpack)
+ const decode=key=>{const task=unpack(LC[key]);LC[key]=null;return task}
+ const [shadeBytes,gridBytes]=await Promise.all([decode('shade'),decode('grid')])
+ const shade=new T.DataTexture(new Uint8Array(shadeBytes),4000,3200,T.RedFormat)
+ const groveData=prepareGroves(unpack)
+ const surfaces=finishes8(renderer,shade,unpack,lighting)
+ const data=Promise.all([decode('data'),decode('lawn'),decode('occlusion'),decode('sen6'),unpack(SITE8.lotus),paperAtlas12()])
+ SITE8.lotus=null
  const shadow=sun.shadow;Object.assign(shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:.25,far:135})
  shadow.camera.updateProjectionMatrix();shadow.bias=-.00024;shadow.normalBias=.027;shadow.mapSize.set(2048,2048);shadow.radius=2
- const grid=new Uint8Array(await unpack(LC.grid));LC.grid=null
+ const grid=new Uint8Array(gridBytes)
  // 05_5 shows a single spreading fan, not two coconut palms crossing the side walk.
  const oldPalms=(x,y)=>Math.hypot(x-49.7,y+29.9)<.06||Math.hypot(x-55.2,y+31.4)<.06||Math.hypot(x+48.91,y-58.035)<.05||Math.hypot(x+58.8,y-57.2)<.05
  LC.trees=LC.trees.filter(([x,y,,,id])=>{
@@ -69,7 +80,7 @@ export async function build(){
   return false
  })
  await step(18,'Đang dựng đường đi và sân…')
- const binary=await unpack(LC.data);LC.data=null
+ const [binary,lawn,occlusion,senBytes,lotus,pages]=await data
  // Data-URL images also decode asynchronously. The loading barrier follows the
  // current batch even when the loader is idle between geometry chunks.
  let decoded=Promise.resolve(),resolveBatch
@@ -77,20 +88,19 @@ export async function build(){
  manager.onStart=()=>{decoded=new Promise(done=>{resolveBatch=done})}
  manager.onLoad=()=>resolveBatch()
  const textures={},mats={},loader=new T.TextureLoader(manager)
- const shade=new T.DataTexture(new Uint8Array(await unpack(LC.shade)),4000,3200,T.RedFormat)
  shade.generateMipmaps=true;shade.magFilter=T.LinearFilter;shade.minFilter=T.LinearMipmapLinearFilter;shade.needsUpdate=true
  const groundSampler={value:shade}
  await step(23,'Đang nạp vật liệu gỗ, đá và thảm thực vật…')
- const pbr=await finishes8(renderer,shade,unpack,tx10)
+ const [pbr,tx10]=await Promise.all([surfaces,lighting])
  const water8=waterways8(renderer,scene,camera,sky,sun,hemi,shade,pbr.tex.cN)
- const mask=new Uint8Array(await unpack(LC.lawn));LC.lawn=null
+ const mask=new Uint8Array(lawn)
  const edge=new T.DataTexture(mask,4000,3200,T.RedFormat)
  edge.magFilter=T.LinearFilter;edge.minFilter=T.LinearFilter;edge.needsUpdate=true
  const existing12=new Set([...scene.children,...terrain.children])
  const grassDraw=meadows(scene,mask,shade)
  const groundEdge={value:edge}
- const occ=new T.Data3DTexture(new Uint8Array(await unpack(LC.occlusion)),192,192,224)
- LC.occlusion=null;occ.format=T.RedFormat;occ.magFilter=T.LinearFilter;occ.minFilter=T.LinearFilter;occ.unpackAlignment=1;occ.needsUpdate=true
+ const occ=new T.Data3DTexture(new Uint8Array(occlusion),192,192,224)
+ occ.format=T.RedFormat;occ.magFilter=T.LinearFilter;occ.minFilter=T.LinearFilter;occ.unpackAlignment=1;occ.needsUpdate=true
  const occlusionVolume={value:occ}
  const detailMap={value:loader.load(VL.plaza3)}
  detailMap.value.wrapS=detailMap.value.wrapT=T.MirroredRepeatWrapping
@@ -328,16 +338,20 @@ export async function build(){
   m.customProgramCacheKey=()=>tag==='water'?'canal':['pavement','slate','paleSt'].includes(tag)?'roads':sculpt?'volume':tag==='alloy5'?'gold':tag==='grass'?'lawn':['woodpanel','woodfloor','wood','timber5'].includes(tag)?'woodgrain':['slate','pavement','paleSt','granito','ceramic','tiles','water','gallery','datnung'].includes(tag)?'tilegrain':'terrain'
   mats[id]=m;return m
  }
- const sen=pond6(terrain,JSON.parse(new TextDecoder().decode(await unpack(LC.sen6))),stoneMicro.value,texture('grass'),shade,new Int16Array(await unpack(SITE8.lotus)))
- SITE8.lotus=null
- LC.sen6=null
+ const sen=pond6(terrain,JSON.parse(new TextDecoder().decode(senBytes)),stoneMicro.value,texture('grass'),shade,new Int16Array(lotus))
  const precinct=precinct8(scene,loader,sen,pbr,grid,mask)
  tx10.lacquer=lacquer11(renderer,scene,camera,sky,sun,hemi,tx10)
- tx10.pages12=await paperAtlas12()
+ tx10.pages12=pages
  const outdoor12=[...scene.children,...terrain.children].filter(o=>!existing12.has(o))
  const buildings=architecture9(terrain,tx10)
  const show15=createSanctuaryModel(terrain,pbr)
- const show13=await classroom13(terrain,unpack)
+ let show13=()=>{}
+ const checkZone=streamInteriors(show15.prepare,async()=>{
+  const exhibits=new T.Group()
+  show13=await classroom13(exhibits,unpack)
+  terrain.add(exhibits)
+  exhibits.updateMatrixWorld(true)
+ })
  const granite15=templeFloor15(renderer,scene,camera,sun,hemi)
  const polish=graveStone18(renderer,scene,camera,sun,hemi)
  const post=contactPass(renderer,scene,camera,LC.rooms)
@@ -381,6 +395,7 @@ export async function build(){
    const layers=[]
    function layer(geometry,dist,shadow){
     let o=new T.InstancedMesh(geometry,mat,matrices.length)
+    o.instanceMatrix.setUsage(T.DynamicDrawUsage)
     o.frustumCulled=false;o.layers.enable(7);o.castShadow=shadow;o.receiveShadow=true;o.matrixAutoUpdate=false;o.count=0
     terrain.add(o);layers.push([o,dist])
    }
@@ -433,18 +448,21 @@ export async function build(){
  const atlas=loader.load(VL.atlas);atlas.colorSpace=T.SRGBColorSpace
  atlas.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
  const farMat=new T.MeshBasicMaterial({color:0xabbab6,map:atlas,alphaTest:.31,side:T.DoubleSide})
- const boards=Array.from({length:16},(_,i)=>{
+ // Only atlas slot 12 has a live far billboard. The other trees use groves8.
+ const palms=LC.trees.filter(t=>t[4]===12)
+ const boards=[12].map(i=>{
   const geo=new T.PlaneGeometry(1.38,1.38)
   const uv=geo.attributes.uv
   for(let j=0;j<4;j++)uv.setXY(j,(i%4+uv.getX(j)*.992+.004)*.25,((i>>2)+uv.getY(j)*.992+.004)*.25)
-  const o=new T.InstancedMesh(geo,farMat,LC.trees.filter(t=>t[4]===i).length)
+  const o=new T.InstancedMesh(geo,farMat,palms.length)
+  o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.matrixAutoUpdate=false
   o.frustumCulled=false;o.layers.enable(7);o.count=0;scene.add(o);return o
  })
  const farMatrix=new T.Matrix4,farScale=new T.Vector3,farCol=new T.Color
  await step(78,'Đang ráp thân, cành và tán lá…')
  const fixed12=new Set([...scene.children,...terrain.children])
  alignGarden28(LC,grid,shade.image.data);shade.needsUpdate=true
- const groves=await groves8(scene,terrain,unpack)
+ const groves=groves8(scene,terrain,await groveData)
  const yard=courtyard21(terrain,LC,mask,grid)
  crossing31(terrain,grid)
  const exterior12=outdoor12.concat([...scene.children,...terrain.children].filter(o=>!fixed12.has(o)))
@@ -465,9 +483,16 @@ export async function build(){
   scene.fog.near=[7.5,12.5,16][q];scene.fog.far=[66,88,102][q]
  }
  qualityMode(1);addEventListener('resize',size)
- terrain.updateMatrixWorld(true)
+ // The world and the Z-up terrain root never move. Avoid forcing every
+ // descendant's world transform to be rebuilt on each reflection and main pass.
+ scene.updateMatrixWorld(true)
+ scene.matrixAutoUpdate=terrain.matrixAutoUpdate=false
  function draw(player,inside,frameMs){
+  const waiting=checkZone(camera.position,quality)
+  if(waiting)return waiting.then(()=>draw(player,inside))
   if(frameMs>0&&lastPos.distanceToSquared(player)>.00005){
+   // Isolated short frames after shader stalls do not imply spare GPU time.
+   if(frameMs>=29&&fastDraws>0)fastDraws=Math.max(0,fastDraws-(frameMs>40?2:1))
    if(quality===1&&!shadowsAuto&&frameMs<29&&++fastDraws>24){
     shadowsAuto=true;sun.castShadow=true;renderer.shadowMap.needsUpdate=true
    }
@@ -537,21 +562,19 @@ export async function build(){
    for(const o of boards)o.visible=false
    for(const batch of arr)for(const [o] of batch.layers)o.visible=false
    buildings(camera,quality,!shrineClosed)
-   post.render(quality===2||(quality===1&&shadowsAuto&&perfScale>=.925),true)
-   return
+   return post.render(quality===2||(quality===1&&shadowsAuto&&perfScale>=.925),true)
   }
   for(const o of boards)o.count=0
-  for(const [xx,yy,h,w,l] of LC.trees){
-   if(l!==12)continue
+  for(const [xx,yy,h,w] of palms){
    const dx=xx-x,dz=-yy-z,dd=dx*dx+dz*dz
    if(dd<(35*foliageRange)**2||dd>(dome?1850:22000)||dx*fwd.x+dz*fwd.z<-15)continue
-   const o=boards[l]
+   const o=boards[0]
    farMatrix.makeRotationY(Math.atan2(camera.position.x-xx,camera.position.z+yy)).scale(farScale.set(w,h,1)).setPosition(xx,.55*h-.047,-yy)
    o.setMatrixAt(o.count,farMatrix)
    let t=.97+.105*Math.sin(xx*3.75-yy)
    o.setColorAt(o.count++,farCol.setRGB(t,.973*t,.935*t))
   }
-  for(const o of boards){o.visible=o.count>0;if(o.visible){o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}}
+  for(const o of boards)uploadInstances(o)
   const cone=Math.max(.8,Math.tan(camera.fov*Math.PI/360)*camera.aspect+Math.abs(fwd.y)*1.52)
   for(const batch of arr){
    const layers=batch.layers
@@ -562,10 +585,10 @@ export async function build(){
     if(forward < -7.7 || Math.abs(dx*fwd.z-dz*fwd.x)>(forward+6.5)*cone+6.5)continue
     for(let i=0;i<layers.length;i++){
      const [o,dist]=layers[i]
-     if(d<dist*dist*foliageRange*foliageRange){o.setMatrixAt(o.count++,mat);break}
+     if(d<dist*dist*foliageRange*foliageRange){appendInstance(o,mat);break}
     }
    }
-   for(let [o] of layers){o.visible=o.count>0;if(o.visible)o.instanceMatrix.needsUpdate=true}
+   for(let [o] of layers)uploadInstances(o)
   }
   const water=textures.water
   if(water)water.offset.x=performance.now()*.000013
@@ -575,7 +598,7 @@ export async function build(){
   buildings(camera,quality);groves(camera,fwd,quality,foliageRange,cabin);precinct(camera,quality);sen.update(camera,quality);grassDraw(camera,quality,inside)
   const reflectQ=quality===2?2:quality===1&&perfScale>.76?1:0
   lakeMirror(reflectQ);water8.update(reflectQ);tx10.lacquer.update(reflectQ)
-  post.render(quality===2||(quality===1&&shadowsAuto&&perfScale>=.925))
+  return post.render(quality===2||(quality===1&&shadowsAuto&&perfScale>=.925))
  }
  await decoded
  return {scene,camera,renderer,grid,draw,qualityMode,limits:post.limits,hdr:post.supported}

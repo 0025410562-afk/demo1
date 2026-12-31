@@ -12,7 +12,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 // Assembly dimensions are estimates from cube faces 11_2 and 11_4, not survey results.
 export function createSanctuaryModel(terrain,pbr){
  const halves=[-1,1],pi=Math.PI,tau=pi*2,C=Math.cos,S=Math.sin,V=(...a)=>new T.Vector3(...a)
- const groups=[],cache=new Map(),loader=new T.TextureLoader()
+ const groups=[],cache=new Map()
  let root,bins,seed=43781
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  function group(name,range,site=0){
@@ -121,7 +121,7 @@ export function createSanctuaryModel(terrain,pbr){
  }
  function map(name){
   if(!cache.has(name)){
-   const t=loader.load(window.DEN15[name]);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;cache.set(name,t)
+   const t=new T.Texture();t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;cache.set(name,t)
   }
   return cache.get(name)
  }
@@ -629,7 +629,7 @@ export function createSanctuaryModel(terrain,pbr){
  for(let i=-2;i<=2;i++)box(0,i*.6185,.2011,8.73,.0034,.001,0x756c60,stone)
  finish()
 
- return (camera,q)=>{
+ function show(camera,q){
   for(const [g,r] of groups){
    const d=(g.position.x-camera.position.x)**2+(g.position.y+camera.position.z)**2
    const setting=g.userData.setting
@@ -637,6 +637,15 @@ export function createSanctuaryModel(terrain,pbr){
    if(g.visible&&g.userData.sculptLOD)g.userData.sculptLOD(camera,q)
   }
  }
+ show.prepare=async sources=>{
+  const loader=new T.ImageLoader()
+  await Promise.all(Array.from(cache,async ([name,t])=>{
+   if(!sources[name])throw new Error('Thiếu vật liệu đền thờ · '+name)
+   t.image=await loader.loadAsync(sources[name])
+   t.needsUpdate=true
+  }))
+ }
+ return show
 }
 
 // Only the altar, posts, sculptures, and their light sources are in this reflection layer.
