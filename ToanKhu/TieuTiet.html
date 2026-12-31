@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiểu tiết · Dấu chân Cao Lãnh</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ef;color:#312b22;font:15px/1.55 "Segoe UI",system-ui,sans-serif;margin:0}
+main{max-width:1440px;width:94%;margin:auto;padding:24px 0 40px}
+header,nav,footer,.heading,.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #dbd6c8;padding-bottom:18px}header strong{font-size:18px;color:#164537}
+.heading{margin:24px 0 12px}h1{font:normal clamp(27px,3.7vw,44px)/1.17 Georgia,serif;margin:0}a{color:#264b3d;text-decoration:underline;text-underline-offset:3px}
+button,select,.play{font:inherit;font-weight:600;color:inherit;cursor:pointer;border:1px solid #cebfae;background:#fffef8;border-radius:7px;padding:8px 13px;max-width:60vw}
+.play{color:#fff;background:#1a503f;border-color:#1a503f;text-decoration:none}
+button:hover,.current{background:#eadfcf;border-color:#9a7740}
+section{display:grid;grid-template-columns:1fr 1.695fr;gap:12px}
+figure{margin:0}figcaption{padding:0 0 8px;color:#73634c;font-size:14px}
+img{width:100%;display:block;border-radius:7px;background:#dfdace}#ref{aspect-ratio:1}#game{aspect-ratio:918/542}
+nav{justify-content:start;gap:6px;margin:20px 0 12px}nav button{font-weight:500;font-size:14px}
+p{max-width:89ch;margin:0 0 16px}footer{border-top:1px solid #d5cebf;padding-top:15px;color:#6a604d;font-size:14px}
+@media(max-width:760px){section{grid-template-columns:auto}#ref{max-height:360px;object-fit:contain}body{font-size:14px}main{width:91%}button,select{padding:7px 9px}.heading{margin-top:14px}}
+</style>
+<main>
+<header><strong>Dấu chân Cao Lãnh</strong><div class="actions"><a href="SoSanhTieuTiet.html">Kéo so sánh trước và sau</a><a href="KienTruc.html">Toàn cảnh nhà</a><a id="go" class="play" href="../Choi3D/TieuTiet.html">Vào game ↗</a></div></header>
+<div class="heading"><h1 id="title"></h1><div class="actions"><button id="prev" aria-label="Góc trước">←</button><select id="select" aria-label="Góc kiến trúc"></select><button id="next" aria-label="Góc sau">→</button></div></div>
+<section><figure><figcaption id="label"></figcaption><a id="vr" href="../ThamQuan.html"><img id="ref" alt="Ảnh gốc từ thư mục Anh360"></a></figure>
+<figure><figcaption>Hình chụp trực tiếp trong game Three.js</figcaption><a id="open" href="../Choi3D/XemNha.html"><img id="game" alt="Mô hình khi đi bộ trong game"></a></figure></section>
+<nav id="tabs" aria-label="Chọn cảnh"></nav>
+<p id="note"></p><p>Hai góc nhìn có thể khác vị trí và tiêu cự. Bấm vào ảnh gốc để xem toàn cảnh 360°. Bấm vào ảnh game để xem vật thể 3D. Phím C chuyển qua 10 góc cận, lăn chuột để thu phóng và dùng WASD để tiếp tục đi bộ.</p>
+<footer><span>Đối chiếu với <a href="https://360vr.com.vn/projects/kdt-nguyen-sinh-sac/" target="_blank" rel="noopener">tour 360VR Khu di tích Nguyễn Sinh Sắc</a></span><a href="../Choi3D/DoHoaCao.html">Về sân khu mộ ↗</a></footer>
+</main>
+<script>
+const items=[
+['Bộ trà','14_0','c1',1,'Bình vỏ dừa có nắp rời, đường ghép, bản lề và dấu đỏ. Ba tách sứ úp trên đĩa có vành men xanh.'],
+['Câu đối','14_0','c2',2,'Đường bao chữ được lấy từ ảnh 360° và dựng nổi trên bảng gỗ. Một số nét nhỏ bị che hoặc nhòe trong tư liệu.'],
+['Tủ thờ','14_0','c3',3,'Cặp chân nến, lư đồng, nẹp hộc tủ và hoa văn được phỏng theo vật thể ở cuối gian chính. Những nét chạm khuất được giản lược.'],
+['Dưới nhà sàn','15_0','c4',4,'Mặt bàn dài bằng gỗ, tủ kính và bộ đồ trưng bày dưới nhà sàn. Ở mức Cao, cửa sổ và đồ vật phản chiếu theo góc nhìn trên mặt bàn.'],
+['Tủ đầu giường','32_2','c5',5,'Tủ có một ngăn kéo, kệ dưới, đồng hồ có quai và đèn có chụp xếp nếp.'],
+['Máy thu thanh','32_1','c6',6,'Máy thu thanh, mũ, cửa sổ, rèm và hoa văn kính đều là các chi tiết tách rời. Vị trí và tỉ lệ được ước lượng từ điểm 32.'],
+['Bàn làm việc','31_3','c7',7,'Bìa hồ sơ, giấy, khay tài liệu, chụp đèn và ngăn kéo theo góc nhìn từ trong phòng.'],
+['Cửa nhà lưu niệm','13_0','c8',8,'Cánh gỗ gấp có khuôn cửa, kính, tay nắm và hoa văn góc vuông.'],
+['Bàn đá ngoài hiên','30_0','c9',9,'Lan can chia nhịp ô vuông và ô chéo, phía trong là bàn đá đa giác có bốn chân uốn cong và trụ tiện.'],
+['Quạt cạnh giường','32_2','c10',10,'Đôn tròn, cánh quạt, lồng dây, thân máy và hàng nút bấm dựng bằng hình khối 3D. Những chỗ ảnh che khuất được ước lượng.']
+]
+const $=id=>document.getElementById(id)
+let index=0
+function show(i){
+ index=(i+items.length)%items.length
+ const [title,pic,game,id,note]=items[index],num=pic.split('_')[0]
+ $('select').selectedIndex=index
+ $('title').textContent=title
+ $('note').textContent=note
+ $('label').textContent='Ảnh 360° tại điểm '+num+' · Mở toàn cảnh ↗'
+ $('ref').src='../Anh360/'+pic+'.jpg'
+ $('game').src='KienTruc/'+game+'.jpg'
+ $('vr').href='../ThamQuan.html#p'+num
+ $('go').href=$('open').href='../Choi3D/BatDau.html#chitiet-'+id
+ Array.from($('tabs').children).forEach((b,j)=>{b.classList.toggle('current',j===index);b.setAttribute('aria-current',j===index)})
+}
+items.forEach(([n],i)=>{
+ $('select').add(new Option(n,i))
+ let b=document.createElement('button');b.textContent=n;b.onclick=()=>show(i);$('tabs').append(b)
+})
+$('prev').onclick=()=>show(index-1)
+$('next').onclick=()=>show(index+1)
+$('select').onchange=e=>show(+e.target.value)
+addEventListener('keydown',e=>{if(e.target!==$('select')&&['ArrowLeft','ArrowRight'].includes(e.key))show(index+(e.key==='ArrowLeft'?-1:1))})
+show(Math.max(0,items.findIndex(item=>item[2]===location.hash.slice(1))))
+</script></html>

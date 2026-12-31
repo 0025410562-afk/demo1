@@ -1,0 +1,13 @@
+{
+  "name": "dau-chan-cao-lanh",
+  "private": true,
+  "scripts": {
+    "build": "node bundle.cjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}

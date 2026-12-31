@@ -1,0 +1,6 @@
+const fs=require('fs'),path=require('path'),esbuild=require('esbuild')
+process.chdir(__dirname)
+const dest=path.resolve('../Choi3D')
+esbuild.buildSync({absWorkingDir:__dirname,entryPoints:['play.js'],platform:'browser',target:['chrome111'],bundle:true,minify:true,outfile:path.join(dest,'TroChoi.js'),legalComments:'inline'})
+fs.copyFileSync('index.html',path.join(dest,'BatDau.html'))
+fs.copyFileSync('node_modules/three/LICENSE',path.join(dest,'THREE-LICENSE.txt'))

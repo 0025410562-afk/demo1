@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vườn bên đền · Dấu chân Cao Lãnh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#1c3930;font:16px/1.55 system-ui,sans-serif}
+main,header{max-width:1370px;margin:auto;padding:0 4vw}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #bec8bc;padding-block:17px}
+a{color:inherit;text-underline-offset:4px}header strong{font:normal 23px Georgia,serif}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+h1{font:normal clamp(29px,3.5vw,50px)/1.13 Georgia,serif;letter-spacing:-.028em;margin:16px 0}
+main{padding-block:22px}
+#regions{display:flex;gap:6px;flex-wrap:wrap;margin:24px 0 0}
+#regions button{font-size:14px;padding:6px 13px;border-radius:16px}
+#regions [aria-current=true]{background:#164935;color:white;border-color:#164935}
+#thumbs button:hover{background:#e7eadd}
+
+.row{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+#num{color:#80532e;letter-spacing:2px;font-size:13px;font-weight:bold}
+#game{background:#164935;color:white;text-decoration:none;border-radius:4px;padding:11px 20px;font-weight:600}
+#focus{border-radius:6px;background:#102c23;position:relative;overflow:hidden;margin-top:15px}
+#hero{display:block;width:100%;max-height:68vh;object-fit:contain;aspect-ratio:1.7}
+#controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border-radius:4px;border:1px solid #b1beb2;padding:7px 13px}
+button[aria-pressed=true]{background:#dcdfcf;border-color:#627864;color:#193728}
+button:hover{border-color:#80532e}button:focus-visible,a:focus-visible{outline:3px solid #b1885c}
+#thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:18px 0}
+@media(min-width:1100px){#thumbs{grid-template-columns:repeat(5,1fr)}}
+#thumbs button{border:2px solid transparent;padding:5px;text-align:left;font-size:14px}
+#thumbs button[aria-current=true]{border-color:#466750}
+#thumbs img{width:100%;display:block;margin:0 0 5px;border-radius:2px}
+footer{font-size:14px;color:#4e6058;border-top:1px solid #b1beb2;padding:20px 0}
+@media(max-width:770px){#thumbs{grid-template-columns:repeat(2,1fr);gap:5px}nav{display:none}main{padding-block:18px}#controls{font-size:14px}}
+#wipe,#old,#slide{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0);object-fit:contain;background:#102c23}
+#seam{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:white;box-shadow:0 0 5px #0006}
+#seam::after{content:'↔';position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);padding:2px 8px;background:white;color:#164935;border-radius:100%;font-size:21px}
+#slide{opacity:0;cursor:ew-resize}
+#wipe:focus-within{outline:3px solid #f7ca68;outline-offset:-4px}
+#focus.ref{aspect-ratio:1.7;max-height:68vh}
+#focus.ref #hero{position:absolute;height:auto;object-fit:fill;max-height:none;aspect-ratio:auto}
+</style>
+</head>
+<body>
+<header><strong>Dấu chân Cao Lãnh</strong><nav><a href="TuongVaKhuMo.html">Khu mộ</a><a href="DenTho.html">Chính điện</a><a href="HangRaoCo.html">Hàng rào cỏ</a></nav></header>
+<main>
+<div id="num"></div>
+<div class="row"><h1 id="name"></h1><a id="game">Đến đây trong game ↗</a></div>
+<div class="row"><div id="controls">
+<button aria-pressed="true">Bản mới</button><button aria-pressed="false">Bản trước</button><button aria-pressed="false">Ảnh 360VR</button><button aria-pressed="false">Kéo so sánh</button></div>
+<div><button id="back" aria-label="Góc trước">←</button> <button id="forward" aria-label="Góc tiếp theo">→</button></div></div>
+<div id="focus"><img id="hero" alt=""><div id="wipe" hidden><img id="old" src="San28/cu49.jpg" alt="Bản trước"><span id="seam"></span><input id="slide" type="range" min="0" max="100" value="50" aria-label="Tỉ lệ bản trước"></div></div>
+<p id="caption" aria-live="polite"></p>
+<div id="regions" role="group" aria-label="Đến khu vực">
+<button data-n="2">Sân trước</button><button data-n="13">Thềm và dốc</button>
+<button data-n="17">Mái và cửa</button><button data-n="23">Vườn hoa</button>
+<button data-n="29">Cầu nhỏ</button><button data-n="37">Hàng dừa</button>
+<button data-n="41">Vườn và bờ kè</button><button data-n="44">Cầu vườn</button><button data-n="49">Mái bên mương</button>
+</div>
+<div id="thumbs"></div>
+<footer>Ảnh chụp trực tiếp từ Three.js. Mỗi góc có ảnh từ trước lần chỉnh tương ứng. Dùng thanh kéo để đối chiếu hai bản tại cùng vị trí. Ảnh tham chiếu là các mặt ảnh lưu từ <a href="https://360vr.com.vn/projects/kdt-nguyen-sinh-sac/">tour 360VR khu di tích</a>. Các góc 23 đến 52 đi từ sân đền qua hai cầu và dọc dãy nhà bên mương. Vị trí cây, kích thước và màu vật liệu được ước lượng theo ảnh. Trong game, nhấn K để đổi góc hoặc dùng WASD để đi bộ.</footer>
+</main>
+<script>
+const views=[
+ ['Sương trên Nhà Kiếng','Sương giới hạn quanh khối nhà và nhạt dần khi tới cửa. Hai khóm tre và bồn cây giữa sân vẫn ở tiền cảnh.','08_2'],
+ ['Mặt chính đền thờ','Sân vuông với bậc rộng ở giữa và hai luống cây bên ngoài lan can. Cửa chính mở về phía sân, giữa hai ô tròn.','08_2'],
+ ['Khóm tre trước hiên','Tre mọc thành bụi với các thân có đốt, cành mảnh và lá dài rủ xuống.','08_2'],
+ ['Bồn cây giữa sân','Lối đi hai bên ô cây dẫn tới cửa chính Nhà Kiếng.','05_5'],
+ ['Vườn cây sau khu mộ','Viền gạch, mặt đất và thân cây cùng tâm. Hàng cây phía sau nằm trên thảm cỏ.','05_5'],
+ ['Đường đá ven mương','Đường dạo uốn theo bờ bên hông hồ sen, các phiến đá nằm trên cỏ.','08_1'],
+ ['Chậu cây bên đền','Cây tỉa nhiều tầng, rễ nổi và chậu đá dài có chân kê.','08_2'],
+ ['Từ thềm nhìn ra sân','Năm bậc đá mở ra sân. Trên thềm có đường ron theo ô vuông và mép đá mài sáng.','08_2'],
+ ['Góc vườn phía bắc','Đèn ba chụp, khóm tre và đường viền cỏ bên hông Nhà Kiếng.','08_2'],
+ ['Lối sau bụi tre','Thùng rác nắp đỏ và dải cây thấp dọc lối lát đá.','08_2'],
+ ['Góc rẽ ra hồ sen','Chậu men sáng ở mép sân, cụm lá bản rộng và đèn vườn phía sau.','08_2'],
+ ['Dải lá màu bên đền','Lá có gân nổi, đầu lá uốn và chuyển màu. Bồn chạy dọc chân thềm, phía sau chậu cây.','08_2'],
+ ['Đường dốc bên đền','Dốc nối lối đi phía hồ sen với chiếu nghỉ trước cửa hông. Tay vịn chạy theo độ dốc.','08_2'],
+ ['Ô đá và chóp trụ','Lan can có khoảng hở hai bên ô chạm nổi. Đầu trụ phẳng xen kẽ chóp tròn.','08_1'],
+ ['Lối lên cửa hông','Bậc phụ cạnh đường dốc dẫn tới hai cánh cửa gỗ mở. Đối chiếu vị trí hai lối với ảnh từ trên cao.','05_5'],
+ ['Chi tiết chậu cây','Khung đá chạm nổi và bốn chân kê. Hoa văn trên chậu được phỏng theo nét nhìn thấy từ xa.','08_2'],
+ ['Mái ngói nhìn từ hồ sen','Hai tầng mái cùng chia tám mặt. Từng hàng ngói đỏ chạy xuống diềm, hai bên là các bờ trắng.','08_2'],
+ ['Nhìn thẳng từ trên cao','Nhìn từ đỉnh mái xuống thềm vuông để đối chiếu tám bờ mái, hai lối bên và bậc chính.','05_5'],
+ ['Bờ mái và đầu ngói','Đầu bờ có nét cong ngắn. Mỗi viên ngói có gờ nổi và mép phủ xuống hàng bên dưới.','08_2'],
+ ['Cửa chính và biển đề','Bốn cánh gỗ mở ra ngoài. Khung biển có diềm hoa và nền vân sóng phỏng theo ảnh cận cảnh.','08_2'],
+ ['Ô tròn và hiên gỗ','Hai bên lối vào có ô tròn viền đỏ, song gỗ đặt lùi vào trong và diềm gỗ sẫm ngay dưới mái.','08_2'],
+ ['Từ trong nhìn qua song cửa','Nhìn từ phía thảm trước bàn thờ. Ánh sáng xuyên qua các khoảng hở của song gỗ, bên phải là lối ra cửa hông.','11_1'],
+ ['Vườn bên đền','Hai lối lát đá từ chân dốc gặp nhau ở sân tròn. Một nhánh men theo mương, một nhánh rẽ về hồ sen.','05_5'],
+ ['Từ hồ sen nhìn về đền','Nhìn dọc bờ mương để đối chiếu hai lối dạo, đường dốc, sân tròn và vị trí cầu.','05_5'],
+ ['Vườn hoa dưới chân dốc','Các phiến đá có khe cỏ. Viền hoa vàng thấp dọc hai cạnh dẫn về cầu.','08_1'],
+ ['Phiến đá và viền hoa','Mép đá vát, bề mặt hạt mịn. Hoa có cánh, nhụy, lá và thân dựng thành khối.','05_5'],
+ ['Cầu nhỏ bên đền','Mặt cầu cong, tay vịn hai tầng màu nâu, hai bờ kè đá. Chọn góc 29 để đi thẳng lên cầu.','08_1'],
+ ['Đường về cửa hông','Từ sân tròn nhìn qua hai hàng hoa về phía đường dốc và bậc cửa đền.','08_2'],
+ ['Đầu cầu bên đền','Hai chậu men xanh xám có ô màu cam và chân kê. Giữ W để đi từ sân tròn sang bờ bên kia.','08_1'],
+ ['Sát mép nước','Góc thấp để xem dầm, gờ cong, đế trụ và bóng tay vịn trên nước. Bước đi để trở về tầm mắt thông thường.','08_1'],
+ ['Dưới mái tôn đỏ','Tường gợn sóng, cửa sổ có song dọc, hoa đỏ xen viền vàng. Phần nhà xa chỉ dựng bên ngoài theo góc thấy được.','08_1'],
+ ['Từ bờ đối diện nhìn về','Nhìn dọc mặt cầu về phía hai chậu cây. Sau sân tròn là hai lối dạo dẫn về chân đền.','05_5'],
+ ['Khúc mương phía hồ sen','Đá sáng dọc bờ. Màu nước thay đổi theo tán lá và góc phản chiếu ở chế độ đồ họa Cao.','05_5'],
+ ['Chỗ mương rẽ nhánh','Nhánh nước bên trái đi qua hàng cây về phía cầu thứ hai. Đoạn nằm dưới tán lá được ước lượng.','05_5'],
+ ['Đường vòng sau hàng hoa','Lối lát đá uốn dọc mái tôn, qua hàng cây và đến cầu thứ hai.','05_5'],
+ ['Nhánh đường về hồ sen','Từ chỗ rẽ phía hồ sen, các phiến đá theo đường cong giữa bụi cây và mương.','05_5'],
+ ['Cầu bên hàng dừa','Hai cây dừa đứng hai bên lối xuống. Vị trí cầu theo ảnh nhìn từ trên cao. Tay vịn giằng chéo theo 08_1. Phần dầm bị che khuất được ước dựng.','05_5'],
+ ['Từ hàng dừa nhìn lên','Từng tàu dừa có sống cong và hai hàng lá chét. Gờ cầu dẫn sang bờ bên kia.','05_5'],
+ ['Lối dưới tán cây','Từ lối vòng men theo nhánh nước về phía hàng dừa. Cây và đường trong vùng bóng râm được bố trí theo tán nhìn thấy từ trên cao.','05_5'],
+ ['Trở về vườn bên đền','Từ đầu cầu thứ hai nhìn về phía mái tôn đỏ, theo đường lát đá để trở lại cầu ngắn.','05_5'],
+ ['Từ hồ nhìn về hai cầu','Theo đường phiến đá từ bờ hồ tới sân tròn. Cầu thứ hai nằm sâu phía sau, bên hai cây dừa.','08_1'],
+ ['Đá ven mương','Các lớp đá sáng màu lẫn sỏi nâu và đá xám. Phía dưới, đá sẫm màu dần ở mép nước.','08_1'],
+ ['Cây tỉa đầu cầu','Tán cây xếp tầng trong chậu men xanh xám có ô trang trí màu cam.','08_1'],
+ ['Cầu vườn nhìn ngang','Giằng chéo dưới tay vịn, dầm cong và trụ giữa. Hình dáng bên khuất và mối nối được ước dựng.','08_1'],
+ ['Lá súng dưới cầu','Các lá nổi thành từng cụm ngoài bóng cầu, có khe lá và gân tỏa ra từ tâm.','08_1'],
+ ['Tay vịn cầu nhỏ','Hai ống chạy theo mặt cầu, có cổ nối và chân đế. Kích thước các phụ kiện được ước lượng.','08_1'],
+ ['Nhìn lên hàng dừa','Từ trên cầu nhìn qua hai cây dừa ở hai bên đường xuống.','05_5'],
+ ['Cây bên lối dạo','Góc cận phần tán bọc tối màu ở cây thấp ven đường. Hình dạng dưới lớp phủ chưa có ảnh xác nhận.','08_1'],
+ ['Vườn và mái ngói','Từ trên bờ nhìn qua dải lá vàng, bụi lá đỏ và hàng cây sát tường. Vị trí thân cây và chiều sâu mái được ước lượng theo hai góc 08_1 và 05_5.','08_1'],
+ ['Gạch thông gió','Hai hàng ô gió màu xanh nhạt nằm dưới diềm mái. Phía dưới là hai khung cửa sẫm màu, mỗi cửa chia bốn phần.','08_1'],
+ ['Khung cửa và vách tôn','Các nếp tôn chạy dọc hai phía ô cửa có song sắt. Đinh, mép gấp và kích thước khung được ước lượng từ xa.','08_1'],
+ ['Diềm mái và đầu đao','Dải ngói đất nung sẫm dần về mép, bên cạnh là mái tôn đỏ. Đường cong và hoa văn nhỏ ở đầu đao được dựng theo phần nhìn thấy.','08_1']
+]
+const el=id=>document.getElementById(id),formats=[...document.querySelectorAll('#controls button')]
+// Centre the tour on the relevant region. Clicking opens the full cube face.
+const refs={49:[.428,.57,.294],50:[.39,.591,.123],51:[.482,.589,.106],52:[.428,.54,.177],41:[.54,.638,.721],42:[.394,.653,.308],43:[.658,.602,.119],44:[.555,.556,.11],45:[.557,.561,.092],46:[.608,.606,.118],47:[.667,.255,.127],48:[.828,.657,.119],29:[.593,.61,.192],30:[.584,.615,.119],31:[.481,.589,.258],32:[.471,.277,.16],33:[.487,.21,.142],34:[.563,.253,.14],35:[.576,.236,.181],36:[.46,.231,.126],37:[.666,.252,.109],38:[.662,.255,.109],39:[.629,.263,.177],40:[.597,.232,.187],23:[.497,.247,.165],24:[.485,.24,.207],25:[.503,.612,.366],26:[.482,.275,.107],27:[.591,.611,.22],28:[.153,.58,.34],2:[.153,.58,.32],17:[.153,.58,.32],18:[.471,.337,.174],19:[.219,.545,.126],20:[.231,.584,.145],21:[.197,.593,.173],22:[.209,.425,.64]}
+el('slide').oninput=()=>el('wipe').style.setProperty('--cut',el('slide').value+'%')
+let i=0,mode=0
+const regions=[...el('regions').querySelectorAll('button')]
+function selectView(n){
+ mode=0;show(n)
+ el('num').scrollIntoView({block:'start'})
+}
+regions.forEach(b=>b.onclick=()=>selectView(+b.dataset.n-1))
+const buttons=views.map(([label],n)=>{
+ const b=document.createElement('button'),image=new Image()
+ image.src='San28/d'+(n+1)+'.jpg';image.alt=''
+ b.append(image,(n+1)+' · '+label)
+ el('thumbs').appendChild(b);b.onclick=()=>selectView(n);return b
+})
+function show(n){
+ i=(n+views.length)%views.length
+ const [name,desc,ref]=views[i],k=i+1
+ el('num').textContent='SÂN ĐỀN    /    '+String(k).padStart(2,'0')+'    —    52'
+ el('name').textContent=name
+ const target=k>=49?49:k>=44&&k<=47?44:k>=41?41:k>=37?37:k>=29?29:k>=23?23:k>=17?17:k>=13?13:2
+ regions.forEach(b=>b.setAttribute('aria-current',String(+b.dataset.n===target)))
+ if(location.hash!=='#'+k)history.replaceState(null,'','#'+k)
+ el('caption').textContent=mode===2?'Ảnh gốc '+ref.replace('_',' · ')+' trong tour. Mở ảnh để xem toàn bộ chi tiết.':desc
+ el('game').href='../Choi3D/BatDau.html#san-'+k
+ if(mode===3)el('caption').textContent='Bên trái là bản trước, bên phải là bản mới. Kéo thanh dọc để đối chiếu.'
+ el('wipe').hidden=mode!==3
+ if(mode===3)el('old').src='San28/cu'+k+'.jpg'
+ const path=mode===2?'../Anh360/'+ref+'.jpg':'San28/'+(mode===1?'cu':'d')+k+'.jpg'
+ const hero=el('hero');hero.src=path;hero.alt=name+' · '+formats[mode].textContent
+ const crop=mode===2&&refs[k]
+ el('focus').classList.toggle('ref',!!crop)
+ hero.style.cssText=''
+ if(crop){
+  const [x,y,w]=crop
+  hero.style.width=100/w+'%'
+  hero.style.left=Math.min(0,50-100*x/w)+'%'
+  hero.style.top='50%'
+  hero.style.transform='translateY(-'+y*100+'%)'
+ }
+ hero.style.cursor=mode===2?'zoom-in':'default';hero.onclick=mode===2?()=>location.assign(path):null
+ formats.forEach((b,t)=>b.setAttribute('aria-pressed',String(mode===t)))
+ buttons.forEach((b,t)=>b.setAttribute('aria-current',String(i===t)))
+}
+formats.forEach((b,t)=>b.onclick=()=>{mode=t;show(i)})
+el('back').onclick=()=>show(i-1);el('forward').onclick=()=>show(i+1)
+addEventListener('keydown',e=>{if(e.target===el('slide'))return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)})
+const start=Number(location.hash.slice(1))
+show(start>=1 && start<=views.length && Number.isInteger(start)?start-1:48)
+</script>
+</body></html>

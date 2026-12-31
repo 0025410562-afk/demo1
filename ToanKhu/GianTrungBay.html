@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gian trưng bày · Dấu chân Cao Lãnh</title>
+<style>
+*{box-sizing:border-box}body{color:#1b352b;background:#f7f6f1;margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;--green:#193e30}
+main{width:min(1136px,93vw);margin:auto;padding:22px 0 38px}header,.toolbar,.actions,.labels,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #d5dad1;padding-bottom:16px}header b{font-size:17px;letter-spacing:.02em}
+a,button,select{color:inherit;font:inherit;font-weight:550;text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}button,select{border:1px solid #becabe;padding:8px 13px;border-radius:7px;background:#fffefa}
+button:hover,select:hover{border-color:var(--green);background:#e8ede4}.play{color:white;padding:9px 17px;background:var(--green);border-radius:7px}
+h1{font:normal clamp(28px,4vw,43px)/1.2 Georgia,serif;margin:0}.toolbar{margin:22px 0 15px}.actions{gap:6px}select{max-width:58vw}#count{font-size:13px;letter-spacing:.1em;color:#6d7269;font-variant-numeric:tabular-nums;margin-right:10px}
+figure{position:relative;aspect-ratio:780/460;overflow:hidden;background:#dce0d6;isolation:isolate;margin:0;border-radius:10px;--split:39%}
+figure img,.control{position:absolute;inset:0;width:100%;height:100%;user-select:none}#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.control{cursor:ew-resize;opacity:0;margin:0;touch-action:pan-y}figure:focus-within{outline:3px solid #659a80;outline-offset:3px}
+.line{position:absolute;top:0;left:var(--split);height:100%;width:2px;background:white;box-shadow:0 0 9px #081a144d;pointer-events:none;transform:translateX(-50%)}
+.line b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#fffefa;color:#164635;width:45px;text-align:center;font-size:22px;line-height:45px;box-shadow:0 2px 15px #0004}
+.tag{position:absolute;top:14px;background:#0e241fd9;font-size:13px;letter-spacing:.025em;color:white;border-radius:5px;padding:6px 11px;pointer-events:none}
+.t1{left:14px}.t2{right:14px}.labels{margin:12px 0 20px;color:#53645c}.labels button{padding:6px 12px;font-size:14px}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(140px,15vw,173px);overflow:auto;gap:11px;padding:3px 2px 14px;scrollbar-color:#aebcb2 transparent}
+nav button{padding:4px;border:2px solid transparent;background:transparent;text-align:left;font-size:13px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+nav button[aria-current=true]{background:white;border-color:#246545;font-weight:700}nav img{display:block;width:100%;aspect-ratio:780/460;margin-bottom:5px;border-radius:3px}
+footer{margin-top:16px;font-size:14px;color:#49584e}a:focus-visible,button:focus-visible{outline:3px solid #659a80}
+@media(max-width:640px){.labels{font-size:13px}.actions{gap:5px}main{padding-top:12px}.tag{font-size:11px;padding:3px 6px;top:8px}button,select{padding:6px 8px}#count{margin-right:2px;font-size:11px}.play{padding:7px 12px}.line b{line-height:33px;width:33px;font-size:18px}}
+aside{margin-top:20px;display:flex;gap:26px;align-items:center;padding:18px;background:#fffdf8;border:1px solid #dfdacf;border-radius:9px}
+aside>div:last-child{flex:1}aside img{width:min(36vw,360px);display:block;margin-bottom:8px;border-radius:6px}aside h2{font:normal 24px Georgia,serif;margin:6px 0}aside p{margin:6px 0 16px;max-width:70ch}aside label{font-size:14px;color:#50655b}aside .actions{margin:6px 0 10px;justify-content:flex-start}
+@media(max-width:700px){aside{display:block}aside img{width:100%}aside h2{margin-top:16px}aside select{max-width:90%}}</style>
+<main>
+<header><b>Dấu chân Cao Lãnh</b><div class="actions"><a href="SoSanhTieuTiet.html">Nhà sàn và nhà Ông Cả</a>　<a href="KienTruc.html">Kiến trúc</a>　<a id="play" class="play" href="../Choi3D/TieuTiet.html">Mở góc này trong game ↗</a></div></header>
+<div class="toolbar"><h1 id="name" aria-live="polite"></h1><div class="actions"><span id="count"></span><button id="back" aria-label="Góc trước">←</button><select id="angles" aria-label="Chọn góc quan sát"></select><button id="next" aria-label="Góc tiếp theo">→</button></div></div>
+<figure id="view"><img id="new" alt="Cảnh sau cập nhật"><img id="old" alt="Cảnh trước cập nhật">
+<div class="line"><b>↔</b></div><span class="tag t1">Bản trước</span><span class="tag t2">Bản mới</span>
+<input class="control" type="range" min="0" max="100" value="39" id="split" aria-label="Tỷ lệ hiển thị bản trước"></figure>
+<div class="labels"><span>Kéo thanh dọc để so sánh hai bản game ở cùng góc máy.</span><div class="actions"><button data-pct="100">Bản trước</button><button data-pct="50">Chia đôi</button><button data-pct="0">Bản mới</button></div></div>
+<nav aria-label="Các góc máy" id="strip"></nav>
+<aside>
+<div id="source"><a id="vr" href="../ThamQuan.html"><img id="ref" alt=""><span>Mở ảnh toàn cảnh 360° ↗</span></a></div>
+<div><h2>Chi tiết trong mô hình</h2><p id="note"></p><p>Ảnh thực địa và khung hình trong game có thể khác tiêu cự. Các mặt khuất và kích thước được ước lượng theo tư liệu có sẵn.</p>
+<h2>Đi đến các gian khác</h2>
+<label for="all">Chọn điểm tham quan</label><div class="actions"><select id="all"></select><a id="jump" class="play" href="../Choi3D/GianTrungBay.html">Đi tới ↗</a></div>
+<p>Nhấn G để chuyển qua 34 điểm. Dùng WASD để đi, kéo chuột để nhìn, Q để điều chỉnh đồ họa.</p>
+</div>
+</aside>
+<footer><span>Ảnh chụp từ Three.js ở mức đồ họa Cao. Một số nội thất được phỏng dựng.</span><a href="../ThamQuan.html">Đối chiếu ảnh 360° ↗</a></footer>
+</main>
+<script>
+const $=s=>document.getElementById(s)
+const pairs=[["n6","17 · Sa bàn nhà tranh","17_0","Nhà, vườn, từng hàng cây, phên tre và kính bao che."],["n9","20 · Khung cửi","20_0","Sợi dọc, thanh go, con lăn gỗ và guồng quay."],["n0","Đền thờ","11_2","Bệ đá, lư đồng, họa tiết tủ, đôi bình và hoa."],["n5","16 · Sảnh lưu niệm","16_0","Hoa sen, đường nẹp và cánh sen trên bậc."],["n7","18 · Lớp học","18_0","Phên đan, sào tre, mép chiếu và các mối buộc."],["n8","19 · Thầy và trò","19_0","Mặt phản, khung gỗ, sách và phên đan."],["n10","21 · Đôi gánh","21_0","Nan đan, quai gánh, cột và hàng ngói."],["n11","22 · Nhà và bàn viết","22_2","Vách kính bao sa bàn, căn nhà nhỏ, tài liệu và kệ."],["n12","23 · Đòn khiêng","23_0","Đòn cong, hai trụ gác, bục và mái ngói trước tranh."],["n13","24 · Tủ tài liệu","24_0","Tủ thấp có cánh ghép, khung màn hình, khuôn kính và đèn."],["n14","25 · Tượng ngồi","25_0","Khung vòm, đường chỉ trên bệ và bóng tiếp xúc."],["n15","26 · Tủ sách và đĩa tròn","26_0","Kính cong, khung đỡ, tờ rời, sách và đĩa tròn. Bố trí được ước lượng, không chép chữ mờ."],["n16","27 · Dòng thời gian","27_2","Nẹp sáng và chân tủ chạy dọc dải tranh tư liệu."],["n17","28 · Bàn tiếp khách","28_0","Mái tranh, bộ chén, ghế và đố bàn."],["n18","29 · Xuồng sen","29_0","Mạn xuồng, ván ghép, đầu đinh, hoa, lá và cọng sen."],["n19","Nhà Kiếng · mô hình",null,"Bố trí mẫu theo tư liệu trước đây. Đã sửa lớp kính che khuất sa bàn."],["n24","Nhà phía đông 01",null,"Chi tiết trên ghế, đồ sứ và đầu cột. Bố trí mẫu Hòa An, chưa xác minh đúng căn nhà."],["n30","Dãy phụ 1",null,"Khung trong, ngạch cửa, nẹp chân tường và mộng góc. Chưa có ảnh phòng để xác định nội thất."]]
+let cur=0
+const url=(dir,k)=>'Gian12/'+dir+'/'+k+'.jpg'
+function slide(v){
+ $('split').value=v
+ $('view').style.setProperty('--split',v+'%')
+ document.querySelector('.t1').hidden=v<17
+ document.querySelector('.t2').hidden=v>83
+ document.querySelector('.line').hidden=v==0||v==100
+}
+function show(n){
+ cur=(n+pairs.length)%pairs.length
+ let [k,title]=pairs[cur]
+ $('play').href='../Choi3D/BatDau.html#gian-'+k.slice(1)
+ const [, ,ref,note]=pairs[cur]
+ $('note').textContent=note
+ $('source').hidden=!ref
+ if(ref){
+   $('vr').href='../ThamQuan.html#p'+ref.split('_')[0]
+   $('ref').src='../Anh360/'+ref+'.jpg'
+   $('ref').alt='Ảnh 360° từ điểm '+ref.split('_')[0]
+ }else $('ref').removeAttribute('src')
+ $('all').value=k.slice(1)
+ $('old').src=url('Truoc',k)
+ $('new').src=url('Sau',k)
+ $('name').textContent=title
+ $('angles').selectedIndex=cur
+ $('count').textContent=String(cur+1).padStart(2,'0')+' / '+pairs.length
+ for(let [i,el] of Array.from($('strip').children).entries())el.setAttribute('aria-current',i===cur)
+ const el=$('strip').children[cur]
+ $('strip').scrollLeft=el.offsetLeft-$('strip').offsetLeft-($('strip').clientWidth-el.clientWidth)/2
+}
+pairs.forEach(([k,title],i)=>{
+ $('angles').add(new Option(title,k))
+ const b=document.createElement('button'),image=new Image()
+ image.src=url('Sau',k)
+ image.alt=''
+ b.title=title
+ b.append(image,title)
+ b.onclick=()=>show(i)
+ $('strip').append(b)
+})
+$('back').onclick=()=>show(cur-1)
+$('next').onclick=()=>show(cur+1)
+$('angles').onchange=e=>show(e.target.selectedIndex)
+$('split').oninput=e=>slide(+e.target.value)
+for(const btn of document.querySelectorAll('[data-pct]'))btn.onclick=()=>slide(+btn.dataset.pct)
+addEventListener('keydown',e=>{
+ if(e.target.matches('select,input'))return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(cur+(e.key==='ArrowRight'?1:-1))}
+})
+const names={0:'Đền thờ',5:'Sảnh nhà lưu niệm',19:'Nhà Kiếng · mẫu',20:'Gian sau lưu niệm',21:'Nhà mái xám',22:'Chái',23:'Bên lối vào',28:'Nhà đông 03 · chái',29:'Nhà đông 04 · chái'}
+for(let i=0;i<38;i++){
+ if(i>0&&i<5)continue
+ const title=names[i]||(i<=18?'Gian '+(i+11):i<28?'Nhà phía đông 0'+(i-23):'Dãy phụ '+(i-29))
+ $('all').add(new Option(title,i))
+}
+$('jump').onclick=()=>{$('jump').href='../Choi3D/BatDau.html#gian-'+$('all').value}
+show(Math.max(0,pairs.findIndex(([id])=>id===location.hash.slice(1))))
+</script>
+</html>
