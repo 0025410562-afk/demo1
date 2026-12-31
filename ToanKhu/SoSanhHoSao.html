@@ -7,7 +7,7 @@
 *{box-sizing:border-box} body{margin:0;background:#102523;color:#f4f2e9;font:16px/1.55 system-ui,sans-serif} main{max-width:1260px;margin:auto;padding:4vh 4vw 6vh}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:normal clamp(28px,4vw,52px)/1.24 Georgia,serif;margin:.2em 0}small{color:#e3bf79;text-transform:uppercase;letter-spacing:.15em}a{color:#f4d194}nav{justify-content:flex-start;margin:22px 0 12px}button,.play{border:1px solid #57756f;border-radius:40px;padding:9px 16px;background:none;font:inherit;color:#fff;cursor:pointer;text-decoration:none}button[aria-pressed=true],.play{background:#efd398;color:#153630;border-color:transparent}button:hover{border-color:#efd398}section{display:grid;grid-template-columns:1fr 1fr;gap:1.3vw}figure{margin:0}figcaption{margin:8px 0;color:#b4ccc4}img{width:100%;max-height:71vh;display:block;object-fit:contain;background:#0c1f1c;border-radius:7px}p,footer{color:#c0d3cd;max-width:90ch}footer{border-top:1px solid #37514a;margin-top:26px;padding-top:18px;font-size:14px}@media(max-width:680px){main{padding:18px}nav{gap:6px}button{padding:7px 11px}section{grid-template-columns:1fr}img{max-height:68vh}}
 </style>
 <main>
-<header><div><small>Dấu chân Cao Lãnh · Three.js</small><h1>Hồ sao và đài sen trắng</h1></div><a class="play" href="../Choi3D/HoSao.html">Vào game &nbsp; ↗</a></header>
+<header><div><small>Khu di tích Nguyễn Sinh Sắc · Three.js</small><h1>Hồ sao và đài sen trắng</h1></div><a class="play" href="../Choi3D/HoSao.html">Vào game &nbsp; ↗</a></header>
 <nav aria-label="Chọn góc đối chiếu"></nav>
 <section><figure><figcaption id="a"></figcaption><a target="_blank" rel="noopener"><img alt="Góc đối chiếu bên trái"></a></figure><figure><figcaption id="b"></figcaption><a target="_blank" rel="noopener"><img alt="Góc đối chiếu bên phải"></a></figure></section>
 <p id="caption"></p>
@@ -18,7 +18,7 @@ const pairs=[
 ...['Thân chính và hai cánh thấp dần bên phải, chân thu nhỏ, cánh đá úp và trụ gạch xanh.','Góc nghiêng đối diện cho thấy các mặt gấp bên trái và mũi tam giác phía trước bệ.','Góc gần chính diện mặt bên cho thấy ba đỉnh lồng nhau và chân đài xòe rộng.'].map((info,i)=>['Ảnh '+(i+1),'Ảnh bạn cung cấp','Trong game · P '+(i+1),'Anh'+(i+1)+'.png','Goc'+(i+1)+'.jpg',info]),
 ['Từ trên cao','Ảnh gốc khu di tích','Trong game · P 4','Anh4.jpg','Goc4.jpg','Hồ năm cánh, bốn thảm cỏ và lối lát đá mở về phía vòm mộ. Đường tròn qua năm đỉnh có đường kính 30 m. Đài sen cao 6,5 m tính từ mặt bệ.'],
 ['Toàn cảnh và cận cảnh','Nhìn về khu mộ · P 5','Sát mặt sen · P 6','Goc5.jpg','Goc6.jpg','Hai lớp lá sen nổi và vươn trên cuống. Hoa, nụ và gương sen là hình học 3D.'],
-['Trước và sau','Bản phong cảnh trước','Bản Three.js hiện tại','../PhongCanh/Final36.jpg','Goc7.jpg','Cùng điểm đứng trên trục chính nhìn qua đầu sao về khu mộ. Tỷ lệ khung hình khác nhau.']
+['Trục chính','Toàn cảnh hồ sao','Nhìn về khu mộ','Goc5.jpg','Goc7.jpg','Hai góc nhìn từ hồ sen.']
 ]
 const nav=document.querySelector('nav'),pics=document.querySelectorAll('figure img')
 function choose(i){

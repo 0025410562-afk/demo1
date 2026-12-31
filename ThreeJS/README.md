@@ -1,4 +1,4 @@
-# Dấu chân Cao Lãnh · Kiến trúc
+# Khu di tích Nguyễn Sinh Sắc · Kiến trúc
 
 Mở ../Choi3D/XemNha.html và bấm B để đi qua 10 điểm. Đường dẫn BatDau.html#nha-1 đến BatDau.html#nha-10 cũng mở từng điểm độc lập. Mở ../ToanKhu/KienTruc.html để đối chiếu 9 khung hình.
 
@@ -20,7 +20,7 @@ Bốn nguồn bổ sung của Poly Haven theo [CC0](https://polyhaven.com/licens
 
 ## Cảnh quan · Three.js r180
 
-Mở ../Choi3D/DoHoaCao.html hoặc ../Choi3D/BatDau.html. Không cần máy chủ. Mở ../ToanKhu/SoSanhThreeJS.html để xem ảnh trước và sau.
+Mở ../Choi3D/DoHoaCao.html hoặc ../Choi3D/BatDau.html. Không cần máy chủ. Mở ../ToanKhu/SoSanhThreeJS.html để xem các góc trong game.
 
 ## Phát triển
 
@@ -59,7 +59,7 @@ lacquer11.js chọn một trong sáu mặt gỗ theo khoảng cách và hướng
 
 ## Gian trưng bày và kiến trúc phụ
 
-Dùng ../Choi3D/GianTrungBay.html để vào sa bàn ở điểm 17. Phím G chuyển qua 34 vị trí ngoài nhóm nhà sàn và nhà Ông Cả. Menu N vẫn mở đủ 38 điểm. Liên kết BatDau.html#gian-6 đến BatDau.html#gian-18 dùng chỉ số phòng của trò chơi, tương ứng số 17 đến 29 trong ảnh 360°. Album ../ToanKhu/GianTrungBay.html so sánh cùng góc nhìn mở từ menu N.
+Dùng ../Choi3D/GianTrungBay.html để vào sa bàn ở điểm 17. Phím G chuyển qua 15 điểm đang mở trong tuyến trưng bày. Menu N cho vào 19 gian đang mở. Liên kết BatDau.html#gian-6 đến BatDau.html#gian-18 dùng chỉ số phòng của trò chơi, tương ứng số 17 đến 29 trong ảnh 360°. Album ../ToanKhu/GianTrungBay.html so sánh cùng góc nhìn mở từ menu N.
 
 gallery12.js dựng các phần 3D trong gian thờ, nhà lưu niệm, Nhà Kiếng và nhà phía đông. KhongGian.js chứa lớp hình học nền đã tách nhóm theo vị trí. TuLieu12.js chứa bản lưu cục bộ của ảnh 26_0, chỉ dùng phần nét in trên hiện vật ở tủ trưng bày. Cần giữ tất cả tệp JS trong Choi3D cùng nhau để chạy ngoại tuyến.
 
@@ -69,7 +69,7 @@ KiemTra12.csv so sánh tổng số lệnh vẽ tam giác và số tam giác gử
 
 ## Lớp học và đồng quê
 
-Mở ../Choi3D/LopHoc.html hoặc dùng phím T. Tám liên kết trực tiếp đi từ #lop-1 đến #lop-8. Ảnh ở ../ToanKhu/LopHoc.html được chụp bằng Chrome từ bản chơi, có thể mở các góc khác của ảnh gốc. So sánh V12 trong GianTrungBay.html được lưu nguyên để tra lại.
+Mở ../Choi3D/LopHoc.html hoặc dùng phím T. Tám liên kết trực tiếp đi từ #lop-1 đến #lop-8. Ảnh ở ../ToanKhu/LopHoc.html được chụp bằng Chrome từ bản chơi, có thể mở các góc khác của ảnh gốc.
 
 Hai cụm tượng học trò từng bị lặp ở hai tủ đối diện. Bản này gộp thành một lớp học với 4 học trò, chuyển mục 18 sang cảnh đồng quê ở hướng 18/3. Sa bàn chuyển về phía hình ảnh gia đình như ở góc 19/2. Khung nhà, chiều sâu lối đi và vị trí tương đối được ước lượng để vừa mặt bằng sẵn có. Bố cục lớp học, chõng, giàn rổ rá, tường, sách, guốc, dây chắn, trâu và cây được dựng theo các ảnh 17/2, 18/0–3, 19/0–3 trong [tour 360°](https://360vr.com.vn/projects/kdt-nguyen-sinh-sac/). Số chén, nét mặt, tỷ lệ, màu sắc, tranh phong cảnh và những nét nhỏ trên sách là phỏng dựng. Địa hình và thủy hệ của sa bàn chỉ minh họa.
 

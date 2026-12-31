@@ -2,7 +2,7 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tượng và khu mộ · Dấu chân Cao Lãnh</title>
+<title>Tượng và khu mộ · Khu di tích Nguyễn Sinh Sắc</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f1e8;color:#172f2b;font:16px/1.5 system-ui,sans-serif}
@@ -39,11 +39,11 @@ small{display:block;margin:14px 0 32px;color:#54645b}
 #ref.bouquet{object-fit:cover;object-position:50% 0;transform-origin:77% 0;transform:scale(1.93)}
 body:has(#ref.wide) .pair{grid-template-columns:1fr 1fr}@media(max-width:720px){body:has(#ref.wide) .pair{grid-template-columns:1fr}}
 </style>
-<header><div><b>DẤU CHÂN CAO LÃNH</b><a href="DenTho.html">Toàn cảnh đền và khu mộ ↗</a></div></header>
+<header><div><b>KHU DI TÍCH NGUYỄN SINH SẮC</b><a href="DenTho.html">Toàn cảnh đền và khu mộ ↗</a></div></header>
 <main>
 <div class="row"><div><h2 id="place"></h2><h1 id="title"></h1></div><a id="play" href="../Choi3D/TuongVaKhuMo.html">Đến vị trí này trong game ↗</a></div>
 <div class="pair">
-<figure><a id="refLink" class="open" target="_blank" rel="noopener"><img id="ref" alt="Ảnh tham chiếu"></a><figcaption><span id="source"></span><button id="toggle">Xem bản cũ</button></figcaption></figure>
+<figure><a id="refLink" class="open" target="_blank" rel="noopener"><img id="ref" alt="Ảnh tham chiếu"></a><figcaption><span id="source"></span><button id="toggle" hidden>Lễ vật theo ảnh cận</button></figcaption></figure>
 <figure><a id="gameLink" class="open" target="_blank" rel="noopener"><img id="game" alt="Bản dựng hiện tại"></a><figcaption>Ảnh chụp trong Three.js · Mức Cao</figcaption></figure>
 </div>
 <p id="note"></p>
@@ -81,7 +81,7 @@ const views=[
  ['Đền thờ','Giỏ lễ, hoa và bộ trà','Giỏ lễ','../../Anh360/11_2.jpg','11','Các giỏ lễ bọc đỏ và vàng, giỏ hoa nhỏ và bình hoa giữa án theo ảnh 360°. Từng bông, quả và nếp gói được mô phỏng theo cụm màu thấy trong ảnh.']
 ]
 const $=s=>document.getElementById(s)
-let old=false,i=0
+let closeOfferings=false,i=0
 const buttons=views.map((v,n)=>{
  const b=document.createElement('button')
  b.innerHTML='<img src="Tuong17/u'+(n+1)+'.jpg" alt="">'+String(n+1).padStart(2,'0')+' · '+v[2]
@@ -96,17 +96,19 @@ function select(n){
  $('place').textContent=place
  $('title').textContent=title
  const flip=i>=24
- $('source').textContent=old&&flip?'Bản dựng theo ảnh cận':old?'Bản Three.js trước khi chỉnh':station?'Ảnh 360VR · điểm '+station:'Ảnh chụp tại đền'
+ if(!flip)closeOfferings=false
+ $('toggle').hidden=!flip
+ $('source').textContent=closeOfferings&&flip?'Bản dựng theo ảnh cận':station?'Ảnh 360VR · điểm '+station:'Ảnh chụp tại đền'
  $('note').textContent=note
- $('refLink').href=$('ref').src='Tuong17/'+(old?'cu'+(i+1)+'.jpg':img)
+ $('refLink').href=$('ref').src='Tuong17/'+(closeOfferings?'cu'+(i+1)+'.jpg':img)
  $('gameLink').href=$('game').src='Tuong17/u'+(i+1)+'.jpg'
- $('ref').classList.toggle('detail',!old&&img.endsWith('11_2.jpg'))
+ $('ref').classList.toggle('detail',!closeOfferings&&img.endsWith('11_2.jpg'))
  $('ref').classList.toggle('wide',flip)
- $('ref').classList.toggle('tea',!old&&i===16)
- $('ref').classList.toggle('bouquet',!old&&i===18)
+ $('ref').classList.toggle('tea',!closeOfferings&&i===16)
+ $('ref').classList.toggle('bouquet',!closeOfferings&&i===18)
  $('ref').alt=$('source').textContent+' · '+title
  $('game').alt=title+' trong game'
- $('toggle').textContent=old?'Ảnh tham chiếu':flip?'Lễ vật theo ảnh cận':'Xem bản cũ'
+ $('toggle').textContent=closeOfferings?'Ảnh tham chiếu':'Lễ vật theo ảnh cận'
  $('play').href='../Choi3D/BatDau.html#tuong-'+(i+1)
  $('count').textContent='Góc '+String(i+1).padStart(2,'0')+' / '+views.length
  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -115,7 +117,7 @@ function select(n){
 }
 $('prev').onclick=()=>select(i-1)
 $('next').onclick=()=>select(i+1)
-$('toggle').onclick=()=>{old=!old;select(i)}
+$('toggle').onclick=()=>{closeOfferings=!closeOfferings;select(i)}
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')select(i-1);if(e.key==='ArrowRight')select(i+1)})
 select((Number(location.hash.slice(1))||1)-1)
 </script></html>

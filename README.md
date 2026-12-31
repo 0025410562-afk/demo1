@@ -1,0 +1,29 @@
+# Khu di tích Nguyễn Sinh Sắc
+
+Khám phá khu mộ, đền thờ, hồ sen và các gian trưng bày ở Cao Lãnh, Đồng Tháp trong mô hình 3D tương tác.
+
+## Chơi trên máy
+
+1. Chọn **Code → Download ZIP** và giải nén toàn bộ.
+2. Mở [index.html](index.html) bằng Chrome hoặc Edge có hỗ trợ WebGL 2. Giữ nguyên cấu trúc thư mục để tải đủ mô hình và ảnh.
+3. Dùng **WASD** để đi, giữ **Shift** để chạy và kéo chuột để nhìn quanh. Nhấn **M** để chọn điểm đến.
+
+| Phím | Chức năng |
+| --- | --- |
+| V / Q | Đổi góc nhìn / chất lượng hình ảnh |
+| N / G | Chọn phòng / chuyển gian trưng bày |
+| P / J | Xem hồ sao / đền thờ |
+| K / U | Đổi góc quanh sân và hiên / xem tượng và hiện vật |
+| E | Mở ảnh 360° khi có ảnh tại vị trí hiện tại |
+| Esc | Rời góc cận hoặc đóng bản đồ |
+
+Khu vực có sương và thông báo “Đang chỉnh model” tạm khóa. Một số chi tiết được ước dựng theo ảnh tư liệu.
+
+## Cấu trúc
+
+- [Choi3D/BatDau.html](Choi3D/BatDau.html) mở trực tiếp bản chơi. Các tệp HTML khác trong thư mục là lối tắt đến từng địa điểm và dùng chung bộ dữ liệu.
+- [ThamQuan.html](ThamQuan.html) mở tour ảnh. Các thư mục Anh360 và XemNhanh cung cấp ảnh cho tour.
+- [ToanKhu](ToanKhu) chứa các góc xem và ảnh đối chiếu với thực địa.
+- [ThreeJS](ThreeJS) chứa mã nguồn và hướng dẫn đóng gói. Chơi bản có sẵn không cần cài Node.js.
+
+Máy chủ tĩnh chỉ cần phục vụ thư mục gốc. Trình duyệt tải khoảng 167 MB dữ liệu trò chơi chưa nén trong lần mở đầu tiên, tùy cách máy chủ nén tệp.

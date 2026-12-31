@@ -1,8 +1,8 @@
-﻿DẤU CHÂN CAO LÃNH • KIẾN TRÚC VÀ CẢNH QUAN THREE.JS
+﻿KHU DI TÍCH NGUYỄN SINH SẮC • KIẾN TRÚC VÀ CẢNH QUAN THREE.JS
 
-Mở Choi3D/HienNha.html để đến sân Nhà Ông Cả Nhì Ngưu. Phím K đổi góc, kể cả khi vừa đi bộ. Các góc 68–73 nằm ở hiên, sân và gian chính. Đi vòng theo các bậc bên hông để vào hiên. Mở ToanKhu/HienNha32.html để xem ảnh trước và sau.
+Mở Choi3D/HienNha.html để đến sân Nhà Ông Cả Nhì Ngưu. Phím K đổi góc, kể cả khi vừa đi bộ. Các góc 68–73 nằm ở hiên, sân và gian chính. Đi vòng theo các bậc bên hông để vào hiên. Mở ToanKhu/HienNha32.html để xem các góc trong game.
 
-Mở Choi3D/CauDo.html để đến cầu đỏ giữa đền và quảng trường. Phím K chuyển lần lượt qua các góc 60–67. Dùng WASD để di chuyển, giữ Shift để chạy. Mở ToanKhu/CauDo31.html để xem hình và so sánh với bản trước.
+Mở Choi3D/CauDo.html để đến cầu đỏ giữa đền và quảng trường. Phím K chuyển lần lượt qua các góc 60–67. Dùng WASD để di chuyển, giữ Shift để chạy. Mở ToanKhu/CauDo31.html để xem các góc cầu.
 
 Giải nén toàn bộ trước khi chơi. Dùng Chrome hoặc Edge có WebGL 2. Không cần máy chủ. Nếu có thẻ trò chơi cũ, bấm Ctrl + F5 để nạp lại.
 
@@ -13,12 +13,12 @@ Choi3D/DoHoaCao.html bắt đầu từ khu mộ ở mức Cao.
 Choi3D/HoSao.html mở đài sen. Phím P chuyển sáu góc máy. Esc hoặc WASD trở lại đi bộ.
 Choi3D/BatDau.html bắt đầu ở mức Cân bằng lần đầu và ghi nhớ lựa chọn Q nếu trình duyệt cho phép.
 
-ToanKhu/KienTruc.html đặt ảnh 360° và mô hình cạnh nhau. ToanKhu/SoSanhThreeJS.html so sánh hai bản cảnh quan trước đợt bổ sung kiến trúc.
+ToanKhu/KienTruc.html đặt ảnh 360° và mô hình cạnh nhau. ToanKhu/SoSanhThreeJS.html giới thiệu các góc cảnh quan.
 Phần mái, tỉ lệ, vật liệu và những mảng khuất được phỏng dựng theo dữ liệu Blender, ảnh 360° và các điểm có thể đối chiếu. Một số chi tiết vẫn dùng ảnh bề mặt. Tư liệu bổ sung xem tại ThreeJS/README.md.
 
 Vùng sương và bảy góc mới • Bản 30
 Những vùng đang chỉnh model được phủ sương và khóa lối vào. Khi gặp thông báo, quay lại hoặc đi dọc mép sương. Bạn vẫn có thể xem ảnh 360° từ bản đồ. Đổi mức đồ họa không mở các khu này.
-Mở Choi3D/SanDen.html để xem sương trước Nhà Kiếng. Mở ToanKhu/DieuChinh30.html để so sánh từng ảnh và đến thẳng vị trí trong trò chơi. Các góc 53–59 lần lượt là đầu cầu vườn, mái bên Nhà Ông Cả, khúc kênh bên cầu đỏ, cầu xanh, bãi cỏ cạnh đền, cụm đèn và bờ đá sau khu mộ. Nhấn K để xem tiếp, WASD để đi bộ.
+Mở Choi3D/SanDen.html để xem sương trước Nhà Kiếng. Mở ToanKhu/DieuChinh30.html để chọn ảnh và đến thẳng vị trí trong trò chơi. Các góc 53–59 lần lượt là đầu cầu vườn, mái bên Nhà Ông Cả, khúc kênh bên cầu đỏ, cầu xanh, bãi cỏ cạnh đền, cụm đèn và bờ đá sau khu mộ. Nhấn K để xem tiếp, WASD để đi bộ.
 M và N hiển thị các điểm đang mở. Các nút chuyển nhanh B và G chỉ dùng những vị trí đang mở.
 
 MỤC TIÊU
@@ -67,12 +67,12 @@ https://www.dthu.edu.vn/uploads/Documents/PhongQLKHSDH/De%20tai%20Giang%20vien/2
 BẦU TRỜI VÀ THẢM CỎ
 Trời trong game được tính bằng shader. Sương xa và mây thay cho ảnh đường chân trời. Cỏ gần chuyển động theo gió và dùng ranh giới từ các lớp nền 3D. Cụm lá và bóng đổ thay đổi theo khoảng cách. Trên mức cân bằng, bóng theo thời gian thực tự bật khi máy có đủ thời gian dựng hình. Dùng Q để đổi chế độ. Trên máy yếu hãy chọn mức nhẹ.
 Mở ToanKhu/SoSanhPhongCanh.html để xem ảnh kiểm tra. Camera game và máy ảnh gốc có thể khác góc, vị trí và tiêu cự. Các thay đổi thời tiết, cỏ động và phím cận cảnh thuộc bản trò chơi, xem bằng Chrome hoặc Edge.
-Choi3D/PhongNgu.html mở ngay góc máy thu thanh. Dùng C để chuyển góc, Q để đổi mức đồ họa. Chọn Cao để xem phản chiếu trên mặt gỗ. Xem ToanKhu/SoSanhTieuTiet.html để kéo so sánh hai phiên bản.
+Choi3D/PhongNgu.html mở ngay góc máy thu thanh. Dùng C để chuyển góc, Q để đổi mức đồ họa. Chọn Cao để xem phản chiếu trên mặt gỗ. Xem ToanKhu/SoSanhTieuTiet.html để xem các góc nội thất.
 
-Choi3D/GianTrungBay.html vào thẳng sa bàn gian 17. Dùng G để chuyển qua 34 vị trí, N chọn phòng, WASD đi bộ, Q đổi đồ họa. Mở ToanKhu/GianTrungBay.html để xem các cặp ảnh trước và sau.
+Choi3D/GianTrungBay.html vào thẳng sa bàn gian 17. Dùng G để chuyển qua 15 vị trí, N chọn phòng, WASD đi bộ, Q đổi đồ họa. Mở ToanKhu/GianTrungBay.html để xem ảnh trong game và ảnh thực địa.
 
 LỚP HỌC VÀ ĐỒNG QUÊ
-Mở Choi3D/LopHoc.html. Nhấn T để đi qua 8 góc xem lớp học, đồng quê và sa bàn, H để ẩn bảng điều khiển, lăn chuột để phóng to. Dùng WASD để đi bộ, Q để đổi đồ họa, E để mở ảnh 360°. Trang ToanKhu/LopHoc.html đặt ảnh đối chiếu bên cạnh mô hình. Ảnh trong các trang so sánh cũ là ảnh chụp các phiên bản trước.
+Mở Choi3D/LopHoc.html. Nhấn T để đi qua 8 góc xem lớp học, đồng quê và sa bàn, H để ẩn bảng điều khiển, lăn chuột để phóng to. Dùng WASD để đi bộ, Q để đổi đồ họa, E để mở ảnh 360°. Trang ToanKhu/LopHoc.html đặt ảnh đối chiếu bên cạnh mô hình.
 
 KHU MỘ VÀ ĐỀN THỜ
 Mở Choi3D/DenTho.html để vào chính điện. Nhấn J để chuyển 16 góc. Dùng WASD để rời góc xem và đi bộ, kéo chuột để xoay, lăn chuột để thu phóng, H để ẩn giao diện và Q để chuyển chất lượng. Có thể mở trực tiếp CongKhuMo.html, BoHoSen.html hoặc DuoiVom.html.
@@ -82,13 +82,13 @@ Mở Choi3D/GianDet.html hoặc nhấn F để xem 12 góc của gian dệt và 
 HÀNG RÀO CỎ VÀ HOA GIẤY
 Mở Choi3D/HangRaoCo.html, nhấn Y để đổi giữa mười góc. Chọn từng vị trí bằng hình ảnh trong ToanKhu/HangRaoCo.html. Mở CongGoNau.html để xem cận cảnh cổng gỗ xếp cũ. Nhấn WASD để đi bộ, kéo chuột để xoay và nhấn J để trở lại hành trình khu mộ và đền thờ.
 
-Mở Choi3D/TuongVaKhuMo.html để xem 26 góc cận quanh mộ, trong đền và ở quảng trường. Bấm U để chuyển góc, kéo chuột để xoay, lăn chuột để phóng to. Bấm WASD để đi bộ, Q để đổi chất lượng. Xem ảnh thực địa, bản cũ và bản dựng ở ToanKhu/TuongVaKhuMo.html.
+Mở Choi3D/TuongVaKhuMo.html để xem 26 góc cận quanh mộ, trong đền và ở quảng trường. Bấm U để chuyển góc, kéo chuột để xoay, lăn chuột để phóng to. Bấm WASD để đi bộ, Q để đổi chất lượng. Xem ảnh thực địa và bản dựng ở ToanKhu/TuongVaKhuMo.html.
 
 Mở Choi3D/KyTra.html để xem bộ trà, Choi3D/AnTho.html để xem bộ chân nến. Nhấn U đổi góc, lăn chuột phóng to, kéo chuột để nhìn quanh và nhấn WASD để đi bộ.
 
 Mở Choi3D/ChinhDien360.html để nhìn thẳng vào chính điện. Nhấn I để chuyển giữa lễ vật theo điểm 11 và ảnh cận, U để đổi góc, WASD để đi bộ, Q để đổi mức đồ họa. Mỗi góc mới sẽ chọn cách bày phù hợp với ảnh tham chiếu. Mở Choi3D/QuyTuBo.html để xem khay nhang hoặc Choi3D/GiaSen.html để xem chân giá. Đối chiếu ở ToanKhu/TuongVaKhuMo.html#25.
 
-Mở Choi3D/SanDen.html để đến trước Nhà Kiếng. Nhấn K để đổi giữa 73 góc sân, nhấn WASD để đi bộ. Mở ToanKhu/SanDen.html để xem hình trước và sau cùng ảnh 360VR.
+Mở Choi3D/SanDen.html để đến trước Nhà Kiếng. Nhấn K để đổi giữa 73 góc sân, nhấn WASD để đi bộ. Mở ToanKhu/SanDen.html để xem hình trong game và ảnh 360VR.
 
 Mở Choi3D/VuonTre.html để đến cụm đèn và vườn tre cạnh lối đi. Nhà Kiếng tạm khóa. Bạn vẫn đi bộ được trên lối lát phía trước.
 

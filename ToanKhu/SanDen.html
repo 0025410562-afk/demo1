@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vườn bên đền · Dấu chân Cao Lãnh</title>
+<title>Vườn bên đền · Khu di tích Nguyễn Sinh Sắc</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#1c3930;font:16px/1.55 system-ui,sans-serif}
 main,header{max-width:1370px;margin:auto;padding:0 4vw}
@@ -33,25 +33,25 @@ button:hover{border-color:#80532e}button:focus-visible,a:focus-visible{outline:3
 #thumbs img{width:100%;display:block;margin:0 0 5px;border-radius:2px}
 footer{font-size:14px;color:#4e6058;border-top:1px solid #b1beb2;padding:20px 0}
 @media(max-width:770px){#thumbs{grid-template-columns:repeat(2,1fr);gap:5px}nav{display:none}main{padding-block:18px}#controls{font-size:14px}}
-#wipe,#old,#slide{position:absolute;inset:0;width:100%;height:100%;margin:0}
-#old{clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0);object-fit:contain;background:#102c23}
-#seam{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:white;box-shadow:0 0 5px #0006}
-#seam::after{content:'↔';position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);padding:2px 8px;background:white;color:#164935;border-radius:100%;font-size:21px}
-#slide{opacity:0;cursor:ew-resize}
-#wipe:focus-within{outline:3px solid #f7ca68;outline-offset:-4px}
+
+
+
+
+
+
 #focus.ref{aspect-ratio:1.7;max-height:68vh}
 #focus.ref #hero{position:absolute;height:auto;object-fit:fill;max-height:none;aspect-ratio:auto}
 </style>
 </head>
 <body>
-<header><strong>Dấu chân Cao Lãnh</strong><nav><a href="TuongVaKhuMo.html">Khu mộ</a><a href="DenTho.html">Chính điện</a><a href="HangRaoCo.html">Hàng rào cỏ</a></nav></header>
+<header><strong>Khu di tích Nguyễn Sinh Sắc</strong><nav><a href="TuongVaKhuMo.html">Khu mộ</a><a href="DenTho.html">Chính điện</a><a href="HangRaoCo.html">Hàng rào cỏ</a></nav></header>
 <main>
 <div id="num"></div>
 <div class="row"><h1 id="name"></h1><a id="game">Đến đây trong game ↗</a></div>
 <div class="row"><div id="controls">
-<button aria-pressed="true">Bản mới</button><button aria-pressed="false">Bản trước</button><button aria-pressed="false">Ảnh 360VR</button><button aria-pressed="false">Kéo so sánh</button></div>
+<button aria-pressed="true">Bản mới</button><button aria-pressed="false">Ảnh 360VR</button></div>
 <div><button id="back" aria-label="Góc trước">←</button> <button id="forward" aria-label="Góc tiếp theo">→</button></div></div>
-<div id="focus"><img id="hero" alt=""><div id="wipe" hidden><img id="old" src="San28/cu49.jpg" alt="Bản trước"><span id="seam"></span><input id="slide" type="range" min="0" max="100" value="50" aria-label="Tỉ lệ bản trước"></div></div>
+<div id="focus"><img id="hero" alt=""></div>
 <p id="caption" aria-live="polite"></p>
 <div id="regions" role="group" aria-label="Đến khu vực">
 <button data-n="2">Sân trước</button><button data-n="13">Thềm và dốc</button>
@@ -60,7 +60,7 @@ footer{font-size:14px;color:#4e6058;border-top:1px solid #b1beb2;padding:20px 0}
 <button data-n="41">Vườn và bờ kè</button><button data-n="44">Cầu vườn</button><button data-n="49">Mái bên mương</button>
 </div>
 <div id="thumbs"></div>
-<footer>Ảnh chụp trực tiếp từ Three.js. Mỗi góc có ảnh từ trước lần chỉnh tương ứng. Dùng thanh kéo để đối chiếu hai bản tại cùng vị trí. Ảnh tham chiếu là các mặt ảnh lưu từ <a href="https://360vr.com.vn/projects/kdt-nguyen-sinh-sac/">tour 360VR khu di tích</a>. Các góc 23 đến 52 đi từ sân đền qua hai cầu và dọc dãy nhà bên mương. Vị trí cây, kích thước và màu vật liệu được ước lượng theo ảnh. Trong game, nhấn K để đổi góc hoặc dùng WASD để đi bộ.</footer>
+<footer>Ảnh chụp trực tiếp từ Three.js. Ảnh tham chiếu là các mặt ảnh lưu từ <a href="https://360vr.com.vn/projects/kdt-nguyen-sinh-sac/">tour 360VR khu di tích</a>. Các góc 23 đến 52 đi từ sân đền qua hai cầu và dọc dãy nhà bên mương. Vị trí cây, kích thước và màu vật liệu được ước lượng theo ảnh. Trong game, nhấn K để đổi góc hoặc dùng WASD để đi bộ.</footer>
 </main>
 <script>
 const views=[
@@ -120,7 +120,7 @@ const views=[
 const el=id=>document.getElementById(id),formats=[...document.querySelectorAll('#controls button')]
 // Centre the tour on the relevant region. Clicking opens the full cube face.
 const refs={49:[.428,.57,.294],50:[.39,.591,.123],51:[.482,.589,.106],52:[.428,.54,.177],41:[.54,.638,.721],42:[.394,.653,.308],43:[.658,.602,.119],44:[.555,.556,.11],45:[.557,.561,.092],46:[.608,.606,.118],47:[.667,.255,.127],48:[.828,.657,.119],29:[.593,.61,.192],30:[.584,.615,.119],31:[.481,.589,.258],32:[.471,.277,.16],33:[.487,.21,.142],34:[.563,.253,.14],35:[.576,.236,.181],36:[.46,.231,.126],37:[.666,.252,.109],38:[.662,.255,.109],39:[.629,.263,.177],40:[.597,.232,.187],23:[.497,.247,.165],24:[.485,.24,.207],25:[.503,.612,.366],26:[.482,.275,.107],27:[.591,.611,.22],28:[.153,.58,.34],2:[.153,.58,.32],17:[.153,.58,.32],18:[.471,.337,.174],19:[.219,.545,.126],20:[.231,.584,.145],21:[.197,.593,.173],22:[.209,.425,.64]}
-el('slide').oninput=()=>el('wipe').style.setProperty('--cut',el('slide').value+'%')
+
 let i=0,mode=0
 const regions=[...el('regions').querySelectorAll('button')]
 function selectView(n){
@@ -142,14 +142,14 @@ function show(n){
  const target=k>=49?49:k>=44&&k<=47?44:k>=41?41:k>=37?37:k>=29?29:k>=23?23:k>=17?17:k>=13?13:2
  regions.forEach(b=>b.setAttribute('aria-current',String(+b.dataset.n===target)))
  if(location.hash!=='#'+k)history.replaceState(null,'','#'+k)
- el('caption').textContent=mode===2?'Ảnh gốc '+ref.replace('_',' · ')+' trong tour. Mở ảnh để xem toàn bộ chi tiết.':desc
+ el('caption').textContent=mode===1?'Ảnh gốc '+ref.replace('_',' · ')+' trong tour. Mở ảnh để xem toàn bộ chi tiết.':desc
  el('game').href='../Choi3D/BatDau.html#san-'+k
- if(mode===3)el('caption').textContent='Bên trái là bản trước, bên phải là bản mới. Kéo thanh dọc để đối chiếu.'
- el('wipe').hidden=mode!==3
- if(mode===3)el('old').src='San28/cu'+k+'.jpg'
- const path=mode===2?'../Anh360/'+ref+'.jpg':'San28/'+(mode===1?'cu':'d')+k+'.jpg'
+
+
+
+ const path=mode===1?'../Anh360/'+ref+'.jpg':'San28/d'+k+'.jpg'
  const hero=el('hero');hero.src=path;hero.alt=name+' · '+formats[mode].textContent
- const crop=mode===2&&refs[k]
+ const crop=mode===1&&refs[k]
  el('focus').classList.toggle('ref',!!crop)
  hero.style.cssText=''
  if(crop){
@@ -159,13 +159,13 @@ function show(n){
   hero.style.top='50%'
   hero.style.transform='translateY(-'+y*100+'%)'
  }
- hero.style.cursor=mode===2?'zoom-in':'default';hero.onclick=mode===2?()=>location.assign(path):null
+ hero.style.cursor=mode===1?'zoom-in':'default';hero.onclick=mode===1?()=>location.assign(path):null
  formats.forEach((b,t)=>b.setAttribute('aria-pressed',String(mode===t)))
  buttons.forEach((b,t)=>b.setAttribute('aria-current',String(i===t)))
 }
 formats.forEach((b,t)=>b.onclick=()=>{mode=t;show(i)})
 el('back').onclick=()=>show(i-1);el('forward').onclick=()=>show(i+1)
-addEventListener('keydown',e=>{if(e.target===el('slide'))return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)})
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)})
 const start=Number(location.hash.slice(1))
 show(start>=1 && start<=views.length && Number.isInteger(start)?start-1:48)
 </script>
